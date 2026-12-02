@@ -33,6 +33,7 @@ public static class PrivateNetwork
     // CGNAT addresses alone do not prove that an adapter belongs to Tailscale.
     public static bool IsTailscaleAdapter(string name, string description) =>
         name.Equals("Tailscale", StringComparison.OrdinalIgnoreCase) ||
+        OperatingSystem.IsLinux() && name == "tailscale0" ||
         description.StartsWith("Tailscale", StringComparison.OrdinalIgnoreCase);
     public static PrivateAddress[] Addresses() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up)

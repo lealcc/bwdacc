@@ -34,6 +34,8 @@ export an encrypted backup first and preserve its recovery code.
 
 ## 2. Build Desktop
 
+Ubuntu, Debian or Mint desktop users can [install the Linux connector](../desktop/linux/README.md). The following instructions cover the Windows edition.
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\desktop\build.ps1 -Test
 ```

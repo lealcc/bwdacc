@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=bwdacc Desktop
+Comment=Connect an Android device to your local ComfyUI
+Comment[pt_BR]=Conecte seu celular ao ComfyUI deste computador
+Exec=/usr/bin/bwdacc-desktop
+Icon=bwdacc-desktop
+Terminal=false
+Categories=Graphics;Network;
+StartupNotify=true

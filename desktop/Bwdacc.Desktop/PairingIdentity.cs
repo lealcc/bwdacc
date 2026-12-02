@@ -11,9 +11,14 @@ public sealed record PairedDevice(string Id, string Name, string TokenHash, Date
 public sealed record PairingInvite(string Uri, string Ticket, DateTimeOffset Expires);
 public sealed record PairingCredential(string DeviceId, string Token);
 
-/// <summary>One desktop identity, protected by Windows DPAPI; only credential hashes are persisted.</summary>
+/// <summary>One desktop identity protected by the platform key store. Only credential hashes are persisted.</summary>
 public sealed class PairingIdentity : IDisposable
 {
+#if BWDACC_LINUX
+    internal const string KeyFile = "identity.enc", DevicesFile = "devices.enc";
+#else
+    internal const string KeyFile = "identity.dpapi", DevicesFile = "devices.dpapi";
+#endif
     private readonly string root;
     private readonly RSA key;
     private readonly object sync = new();
@@ -30,11 +35,11 @@ public sealed class PairingIdentity : IDisposable
         var marker = Paths.Under(root, ".bwdacc-pairing");
         if (!File.Exists(marker))
         {
-            if (Directory.EnumerateFileSystemEntries(root).Any()) throw new IOException("Pasta de identidade não reconhecida.");
+            if (Directory.EnumerateFileSystemEntries(root).Any()) throw new IOException("Pasta de identidade nÃ£o reconhecida.");
             File.WriteAllText(marker, "bwdacc-pairing-v1");
         }
-        if (File.ReadAllText(marker) != "bwdacc-pairing-v1") throw new IOException("Identidade não reconhecida.");
-        var keyPath = Paths.Under(root, "identity.dpapi");
+        if (File.ReadAllText(marker) != "bwdacc-pairing-v1") throw new IOException("Identidade nÃ£o reconhecida.");
+        var keyPath = Paths.Under(root, KeyFile);
         key = RSA.Create(3072);
         if (File.Exists(keyPath))
         {
@@ -44,11 +49,11 @@ public sealed class PairingIdentity : IDisposable
         else
         {
             // A lost key must never silently replace an identity that already has paired devices.
-            if (File.Exists(Paths.Under(root, "devices.dpapi"))) throw new IOException("Identidade perdida. Não foi criado um novo pareamento automaticamente.");
+            if (File.Exists(Paths.Under(root, DevicesFile))) throw new IOException("Identidade perdida. NÃ£o foi criado um novo pareamento automaticamente.");
             var clear = key.ExportPkcs8PrivateKey();
             try { SaveProtected(keyPath, clear); } finally { CryptographicOperations.ZeroMemory(clear); }
         }
-        var records = Paths.Under(root, "devices.dpapi");
+        var records = Paths.Under(root, DevicesFile);
         if (File.Exists(records))
         {
             var clear = Unprotect(File.ReadAllBytes(records));
@@ -56,17 +61,23 @@ public sealed class PairingIdentity : IDisposable
             {
                 foreach (var device in JsonSerializer.Deserialize<PairedDevice[]>(clear, Data.Json) ?? [])
                 {
-                    if (!Guid.TryParseExact(device.Id, "N", out _) || device.TokenHash.Length != 64) throw new IOException("Registro de dispositivos inválido.");
+                    if (!Guid.TryParseExact(device.Id, "N", out _) || device.TokenHash.Length != 64) throw new IOException("Registro de dispositivos invÃ¡lido.");
                     devices.Add(device.Id, (device, new()));
                 }
             }
             finally { CryptographicOperations.ZeroMemory(clear); }
         }
     }
+#if BWDACC_LINUX
+    private static byte[] Unprotect(byte[] value) => LinuxSecrets.Unprotect(value);
+    private static byte[] Protect(byte[] value) => LinuxSecrets.Protect(value);
+#else
     private static byte[] Unprotect(byte[] value) => ProtectedData.Unprotect(value, Entropy, DataProtectionScope.CurrentUser);
+    private static byte[] Protect(byte[] value) => ProtectedData.Protect(value, Entropy, DataProtectionScope.CurrentUser);
+#endif
     private static void SaveProtected(string path, byte[] clear)
     {
-        var bytes = ProtectedData.Protect(clear, Entropy, DataProtectionScope.CurrentUser);
+        var bytes = Protect(clear);
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try { File.WriteAllBytes(temp, bytes); if (File.Exists(path)) File.Replace(temp, path, null); else File.Move(temp, path); }
         finally { if (File.Exists(temp)) File.Delete(temp); }
@@ -84,7 +95,7 @@ public sealed class PairingIdentity : IDisposable
         // Windows Schannel cannot use an ephemeral CNG key. The user-key container
         // created by this import is temporary and owned by the returned certificate.
         var pfx = generated.Export(X509ContentType.Pkcs12);
-        try { return X509CertificateLoader.LoadPkcs12(pfx, null, X509KeyStorageFlags.UserKeySet); }
+        try { return X509CertificateLoader.LoadPkcs12(pfx, null, OperatingSystem.IsLinux() ? X509KeyStorageFlags.EphemeralKeySet : X509KeyStorageFlags.UserKeySet); }
         finally { CryptographicOperations.ZeroMemory(pfx); }
     }
     public PairingInvite CreateInvite(string endpoint)
@@ -97,12 +108,13 @@ public sealed class PairingIdentity : IDisposable
         }
     }
     public void CancelInvite() { lock (sync) invite = null; }
+#if !BWDACC_LINUX
     public PairingInvite CreateRemoteInvite(string endpoint, string relay, string relayKey, bool permanent = false)
     {
         if (permanent) RemoteAccessProfile.ValidateEndpoint(relay);
         if ((!permanent && !System.Text.RegularExpressions.Regex.IsMatch(relay, @"\Ahttps://[a-z0-9]+(?:-[a-z0-9]+)*\.trycloudflare\.com\z")) ||
             !System.Text.RegularExpressions.Regex.IsMatch(relayKey, "^[A-Za-z0-9_-]{43}$") || new Uri(endpoint).Host != "127.0.0.1")
-            throw new IOException("Endereço remoto inválido.");
+            throw new IOException("EndereÃ§o remoto invÃ¡lido.");
         lock (sync)
         {
             var local = CreateInvite(endpoint);
@@ -110,6 +122,7 @@ public sealed class PairingIdentity : IDisposable
                 "&relay=" + Uri.EscapeDataString(relay) + "&relayKey=" + relayKey };
         }
     }
+#endif
     public bool ConsumeInvite(string ticket)
     {
         lock (sync)
@@ -150,7 +163,7 @@ public sealed class PairingIdentity : IDisposable
             devices.Remove(id); entry.Revoked.Cancel(); entry.Revoked.Dispose();
         }
     }
-    private void SaveDevices(IEnumerable<PairedDevice> values) => SaveProtected(Paths.Under(root, "devices.dpapi"), JsonSerializer.SerializeToUtf8Bytes(values.ToArray(), Data.Json));
+    private void SaveDevices(IEnumerable<PairedDevice> values) => SaveProtected(Paths.Under(root, DevicesFile), JsonSerializer.SerializeToUtf8Bytes(values.ToArray(), Data.Json));
     public void Dispose()
     {
         lock (sync) { invite = null; foreach (var entry in devices.Values) { entry.Revoked.Cancel(); entry.Revoked.Dispose(); } devices.Clear(); key.Dispose(); }

@@ -5,15 +5,15 @@
 **Your ComfyUI studio, designed for your phone.**
 
 bwdacc is a native Android app for creating, editing and organizing images and
-videos with ComfyUI running on your Windows PC. A compact prompt composer,
+videos with ComfyUI running on your Windows or Linux PC. A compact prompt composer,
 touch-first controls and swipeable versions keep the creative work on the phone;
 your computer runs the models.
 
 **Development preview:** Android 0.11.7-dev / Desktop 0.8.0. This is working
 prototype source, not a production or independently security-audited release.
 
-[Watch the 107-second demo](https://lealcc.github.io/bwdacc/) ·
-[Build and connect](docs/SETUP.md) · [Workflow catalog](WORKFLOWS.md) ·
+[Watch the 107-second demo](https://lealcc.github.io/bwdacc/) Â·
+[Build and connect](docs/SETUP.md) Â· [Workflow catalog](WORKFLOWS.md) Â·
 [License](LICENSE)
 
 <p align="center">
@@ -51,7 +51,7 @@ The overview shows the ComfyUI engine, GPU and studio folder. Use the top tabs t
 
 ## Run it
 
-You need an Android 8+ device, Windows x64, and a compatible ComfyUI GPU setup.
+You need an Android 8+ device and a compatible ComfyUI setup. For Linux, [download the Debian package and connect your existing ComfyUI](desktop/linux/README.md). For Windows x64, follow the steps below.
 The managed installer currently targets NVIDIA GPUs with at least 8 GB VRAM,
 compute capability 7.5+, and driver 580+. Individual workflows may need 16 or
 24+ GB. Model weights are **not** included in this repository or the APK.
