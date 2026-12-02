@@ -12,6 +12,7 @@ your computer runs the models.
 **Development preview:** Android 0.11.7-dev / Desktop 0.8.0. This is working
 prototype source, not a production or independently security-audited release.
 
+[Download the Android APK (Android 8+)](https://github.com/lealcc/bwdacc/releases/download/linux-v0.8.0-1/bwdacc-android-0.11.7-dev.apk) ·
 [Watch the 107-second demo](https://lealcc.github.io/bwdacc/) Â·
 [Build and connect](docs/SETUP.md) Â· [Workflow catalog](WORKFLOWS.md) Â·
 [License](LICENSE)

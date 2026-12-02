@@ -5,6 +5,8 @@ commands starts or stops an existing ComfyUI server.
 
 ## 1. Build Android
 
+To install the public development preview directly, [download the signed APK](https://github.com/lealcc/bwdacc/releases/download/linux-v0.8.0-1/bwdacc-android-0.11.7-dev.apk) on your Android device and open it. Follow the build steps below if you want to compile it yourself.
+
 Install JDK 17 and the Android SDK (Android 36 platform, Build Tools 36 and
 platform-tools). Set `JAVA_HOME` to the JDK directory and `ANDROID_SDK_ROOT`
 or `ANDROID_HOME` to the SDK directory, for example:
