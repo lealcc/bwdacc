@@ -9,9 +9,10 @@ import android.provider.MediaStore;
 /** Photos use the media picker, never the last folder of the document browser. */
 final class PhotoPicker {
     static Intent photos(int remaining,int platformLimit){
-        int count=Math.max(1,Math.min(3,Math.min(remaining,platformLimit)));
+        int count=Math.max(1,Math.min(remaining,platformLimit));
         Intent intent=new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*");
         if(count>1)intent.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX,count);
+        if(count>1 && Build.VERSION.SDK_INT>=35)intent.putExtra(MediaStore.EXTRA_PICK_IMAGES_IN_ORDER,true);
         return intent;
     }
     static Intent gallery(int remaining){

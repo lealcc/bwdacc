@@ -60,7 +60,7 @@
       "summary": "Prompt, workflow, proporción y lotes.",
       "steps": [
         "Toca la píldora compacta para escribir. En Imagen/Vídeo, elige workflow, proporción, resolución y cantidad de resultados cuando estén disponibles.",
-        "En + › Imágenes, importa hasta tres imágenes. Se añaden a Galería y como referencias si se admiten. Biblioteca usa imágenes guardadas.",
+        "En + › Imágenes, importa hasta tres imágenes. Se añaden a Vault y como referencias si se admiten. Biblioteca usa imágenes guardadas.",
         "Toca la flecha para generar. La app muestra cola y progreso; el tiempo depende del PC, modelo y ajustes. Consulta la cola en Ajustes › Conexión."
       ],
       "id": "create",
@@ -138,19 +138,19 @@
       "summary": "Prueba, mejora y guarda lo que te guste.",
       "steps": [
         "Abre Prompter en el menú superior. El prompt permanece después de generar para seguir mejorándolo.",
-        "Toca dos veces el archivo o usa el corazón para guardarlo. Aparecerá en Feed y Galería.",
+        "Toca dos veces el archivo o usa el corazón para guardarlo. Aparecerá en Feed y Vault.",
         "Las generaciones sin guardar caducan en la app tras 24 horas. Limpiar Prompter elimina pruebas temporales; los archivos de ComfyUI permanecen."
       ],
       "id": "prompter",
       "icon": "flask"
     },
     {
-      "title": "Galería, Feed y Proyectos",
+      "title": "Vault, Feed y Proyectos",
       "summary": "Encuentra y organiza tus creaciones.",
       "steps": [
-        "El menú superior cambia entre Feed, Galería, Prompter, Proyectos y Fragmentos. Galería es tu colección; Feed muestra tus publicaciones.",
+        "Vault reúne imágenes, vídeos y textos en una cuadrícula. Toca una tarjeta para abrir ese resultado.",
         "Crea un proyecto, elige portada y añade archivos desde su menú. Puedes renombrar los proyectos.",
-        "Eliminar desde Galería quita el archivo de todas las áreas de la app. Usa selección múltiple para borrar varios. Revisa la confirmación."
+        "Eliminar desde Vault quita el archivo de todas las áreas de la app. Usa selección múltiple para borrar varios. Revisa la confirmación."
       ],
       "id": "library",
       "icon": "grid"

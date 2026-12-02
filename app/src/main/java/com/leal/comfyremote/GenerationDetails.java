@@ -13,7 +13,7 @@ final class GenerationDetails {
                 JSONObject node=graph.optJSONObject(ids.next());if(node==null)continue;
                 JSONObject in=node.optJSONObject("inputs");if(in==null)continue;
                 String type=node.optString("class_type");
-                JSONObject meta=node.optJSONObject("_meta");if(meta!=null){add(values,"Referências",meta.optString("momentos_references"));if(meta.optBoolean("momentos_agent"))add(values,"Agente",PromptAgent.MODEL+(meta.optString("profile").equals("NSFW")?" Heretic":"")+" · "+meta.optString("profile"));}
+                JSONObject meta=node.optJSONObject("_meta");if(meta!=null){add(values,"Referências",meta.optString("momentos_references"));if(meta.optBoolean("momentos_agent"))add(values,"Agente",PromptAgent.modelName(node)+" · "+meta.optString("profile"));}
                 if(type.equals("MiniMaxH3RefModsLoader"))for(int slot=1;slot<=8;slot++){String mod=in.optString("mod_"+slot);if(!mod.isEmpty()&&!mod.equals("(none)"))add(values,"RefMods",mod+" · "+in.optDouble("strength_"+slot,1));}
                 if(meta!=null&&meta.has("momentos_memory_profile"))add(values,"Perfil de memória",MemoryProfiles.label(meta.optString("momentos_memory_profile")));
                 if(meta!=null&&meta.optJSONObject("momentos_layout")!=null){JSONArray boxes=meta.getJSONObject("momentos_layout").optJSONArray("boxes");if(boxes!=null&&meta.getJSONObject("momentos_layout").optBoolean("enabled"))add(values,"Composição",boxes.length()+" boxes");}

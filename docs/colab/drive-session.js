@@ -1,7 +1,7 @@
 "use strict";
 (() => {
-  const clientId = "620221445997-hpj6gce0p47acaql4en15eumih1foet7.apps.googleusercontent.com";
   const params = new URLSearchParams(location.hash.slice(1));
+  const clientId = params.get("client") || "620221445997-hpj6gce0p47acaql4en15eumih1foet7.apps.googleusercontent.com";
   const session = params.get("session") || "";
   const nonce = params.get("nonce") || "";
   const scope = "https://www.googleapis.com/auth/drive.file";
@@ -9,7 +9,8 @@
   const status = document.querySelector("#status");
   let origin, bearer, file, version, timer, busy = false;
   const notebook = parent !== window ? parent : null;
-  if (!notebook || !/^[0-9a-f]{32}$/.test(session) || !/^[0-9a-f]{32}$/.test(nonce)) {
+  if (!notebook || !/^[0-9]+-[\w-]+\.apps\.googleusercontent\.com$/.test(clientId) ||
+      !/^[0-9a-f]{32}$/.test(session) || !/^[0-9a-f]{32}$/.test(nonce)) {
     status.textContent = "Abra o notebook do bwdacc para começar.";
     return;
   }
@@ -80,7 +81,8 @@
     if (event.data.type === "bwdacc-init") {
       origin = event.origin;
       button.disabled = !window.google?.accounts?.oauth2;
-      status.textContent = button.disabled ? "O login Google não carregou." : "Apenas o arquivo desta sessão é usado.";
+      status.textContent = button.disabled ? "O login Google não carregou." :
+        "Arquivo da sessão · projeto Google " + clientId.split("-")[0];
       if (file && bearer) send("bwdacc-mailbox", {file});
     } else if (origin && event.data.type === "bwdacc-ack" && event.data.id === awaiting) acknowledged = true;
     else if (origin && event.data.type === "bwdacc-stop") {

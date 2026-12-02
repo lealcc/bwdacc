@@ -58,8 +58,8 @@ final class ReferenceBindings {
     }
     static void bindH3Pictures(JSONObject graph,List<String> paths)throws Exception{
         JSONObject input=graph.getJSONObject("8").getJSONObject("inputs");int start=0;while(input.has("ref_images.ref_image_"+start))start++;
-        if(start+paths.size()>3)throw new IllegalArgumentException(UiLanguage.t("Até 3 imagens de referência no total. Reduza as imagens vinculadas às tags."));
-        for(int i=0;i<paths.size();i++){String id="momentos_preset_image_"+i;graph.put(id,ReferenceSupport.node("LoadImage",new JSONObject().put("image",paths.get(i))));input.put("ref_images.ref_image_"+(start+i),ReferenceSupport.link(id));}
+        if(start+paths.size()>VideoWorkflow.MAX_PICTURES)throw new IllegalArgumentException(UiLanguage.t("Referências excedem o limite do workflow."));
+        for(int i=0;i<paths.size();i++){String id="momentos_preset_image_"+(start+i);graph.put(id,ReferenceSupport.node("LoadImage",new JSONObject().put("image",paths.get(i))));input.put("ref_images.ref_image_"+(start+i),ReferenceSupport.link(id));}
     }
     static void applyMods(JSONObject graph,List<ReferencePreset> presets,String address,JSONObject schema)throws Exception{
         if(!ref2va(graph))return;List<String> mods=new ArrayList<>();for(ReferencePreset p:presets)if(validMod(p,address)&&!mods.contains(p.refmod))mods.add(p.refmod);

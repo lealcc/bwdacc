@@ -14,7 +14,8 @@ final class FlowDesign {
     static GradientDrawable shape(Context c,int color,int radius,boolean border){
         return Appearance.surface(c,color,radius,border?0xFF323335:0);
     }
-    static Drawable pill(Context c,int fill,int radius,boolean border){return new InsetDrawable(new RippleDrawable(ColorStateList.valueOf(0x20FFFFFF),shape(c,fill,radius,border),null),0,dp(c,5),0,dp(c,5));}
+    private static final int PILL_VERTICAL_INSET = 5;
+    static Drawable pill(Context c,int fill,int radius,boolean border){return new InsetDrawable(new RippleDrawable(ColorStateList.valueOf(0x20FFFFFF),shape(c,fill,radius,border),null),0,dp(c,PILL_VERTICAL_INSET),0,dp(c,PILL_VERTICAL_INSET));}
     static void surface(LinearLayout view){Context c=view.getContext();view.setPadding(dp(c,12),dp(c,10),dp(c,12),dp(c,6));view.setBackground(shape(c,SURFACE,24,true));view.setElevation(0);}
     static void prompt(EditText input){Context c=input.getContext();input.setTextSize(16);input.setTypeface(Branding.secondary(c,500));input.setTextColor(INK);input.setHintTextColor(MUTED);input.setIncludeFontPadding(false);input.setMinLines(1);input.setMaxLines(4);input.setGravity(Gravity.TOP|Gravity.START);input.setPadding(dp(c,10),dp(c,6),dp(c,10),dp(c,8));input.setBackgroundColor(Color.TRANSPARENT);}
     static LinearLayout actions(Context c,Button plus,Button loras,Button agent,Button chip,Button send){
@@ -52,16 +53,89 @@ final class FlowDesign {
         }
     }
     static final class Chip extends Button {
-        String ratio="1:1";int batch=1;boolean video;
-        Chip(Context c){super(c);setAllCaps(false);setMinWidth(0);setMinimumWidth(0);setPadding(0,0,0,0);setStateListAnimator(null);}
-        void update(String ratio,int batch,boolean video){this.ratio=ratio;this.batch=batch;this.video=video;setText((video?UiLanguage.t("Vídeo"):UiLanguage.t("Imagem"))+", "+ratio+UiLanguage.t(", lote ")+batch);setContentDescription(UiLanguage.t("Configurações de geração e workflow. ")+getText());invalidate();}
-        protected void onDraw(Canvas c){
-            Paint p=new Paint(3);p.setTextSize(dp(getContext(),12));p.setTypeface(Branding.secondary(getContext(),600));String label=video?UiLanguage.t("Vídeo"):UiLanguage.t("Imagem");
-            float ratioX=Math.max(dp(getContext(),64),dp(getContext(),14)+p.measureText(label)+dp(getContext(),12));float batchX=ratioX+dp(getContext(),24),chevronX=batchX+dp(getContext(),21);float width=chevronX+dp(getContext(),23);
-            int outer=c.save();float scale=Math.min(1,getWidth()/width);c.translate((getWidth()-width*scale)/2,0);c.scale(scale,1);p.setColor(INK);float base=getHeight()/2f-(p.ascent()+p.descent())/2;
-            c.drawText(label,dp(getContext(),14),base,p);float unit=dp(getContext(),1);int save=c.save();c.translate(ratioX,getHeight()/2f-dp(getContext(),10));c.scale(unit*.83f,unit*.83f);drawIcon(c,p,"ratio:"+ratio,INK);c.restoreToCount(save);
-            p.setStyle(Paint.Style.FILL);p.setColor(INK);p.setTextSize(dp(getContext(),13));c.drawText("x"+batch,batchX,base,p);
-            save=c.save();c.translate(chevronX,getHeight()/2f-dp(getContext(),7));c.scale(unit*.6f,unit*.6f);drawIcon(c,p,"down",INK);c.restoreToCount(save);c.restoreToCount(outer);
+        private final Drawable chevron, imageIcon, videoIcon;
+        private Drawable ratioIcon;
+        private String ratio, label, count;
+        private boolean video;
+
+        Chip(Context context) {
+            super(context);
+            setAllCaps(false);
+            setMinWidth(0);
+            setMinimumWidth(0);
+            setPadding(0,0,0,0);
+            setStateListAnimator(null);
+            setTextSize(12);
+            setTypeface(Branding.secondary(context,600));
+            setTextColor(INK);
+            chevron = icon(context,"down",18);
+            imageIcon = icon(context,"image",18);
+            videoIcon = icon(context,"video",18);
+            update("1:1",1,false);
+        }
+
+        void update(String ratio,int batch,boolean video) {
+            if (!java.util.Objects.equals(this.ratio,ratio) || ratioIcon == null) {
+                this.ratio = ratio;
+                ratioIcon = icon(getContext(),"ratio:"+ratio,20);
+            }
+            this.video = video;
+            label = UiLanguage.t(video ? "Vídeo" : "Imagem");
+            count = "x"+batch;
+            setText(label+", "+ratio+UiLanguage.t(", lote ")+batch);
+            setContentDescription(UiLanguage.t("Configurações de geração e workflow. ")+getText());
+            invalidate();
+        }
+
+        private float left(float start,float width) {
+            return getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? getWidth()-start-width : start;
+        }
+
+        private void drawGlyph(Canvas canvas,Drawable glyph,float start) {
+            int save = canvas.save();
+            canvas.translate(left(start,glyph.getIntrinsicWidth()),(getHeight()-glyph.getIntrinsicHeight())/2f);
+            glyph.draw(canvas);
+            canvas.restoreToCount(save);
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            Context context = getContext();
+            boolean narrow = getWidth() < dp(context,84);
+            float gap = dp(context,narrow ? 2 : 4);
+            float radius = getHeight()/2f - dp(context,PILL_VERTICAL_INSET);
+            float arrowCenter = getWidth() - Math.min(radius,getWidth()/2f);
+            float arrowStart = arrowCenter - chevron.getIntrinsicWidth()/2f;
+            drawGlyph(canvas,chevron,arrowStart);
+
+            float start = dp(context,narrow ? 4 : 8);
+            float available = arrowStart - gap - start;
+            float ratioWidth = ratioIcon.getIntrinsicWidth();
+            Paint text = getPaint();
+            text.setColor(getCurrentTextColor());
+            float countWidth = text.measureText(count);
+            float detailsWidth = ratioWidth + gap + countWidth;
+            if (available < ratioWidth) return;
+            if (available < detailsWidth) {
+                drawGlyph(canvas,ratioIcon,start+(available-ratioWidth)/2f);
+                return;
+            }
+
+            float baseline = (getHeight()-text.ascent()-text.descent())/2f;
+            float labelRoom = available - detailsWidth - gap;
+            float labelWidth = text.measureText(label);
+            Drawable mediaIcon = video ? videoIcon : imageIcon;
+            boolean showName = labelWidth <= labelRoom;
+            float prefixWidth = showName ? labelWidth : mediaIcon.getIntrinsicWidth();
+            boolean showPrefix = prefixWidth <= labelRoom;
+            float groupWidth = detailsWidth + (showPrefix ? prefixWidth+gap : 0);
+            float x = start + (available-groupWidth)/2f;
+            if (showPrefix) {
+                if (showName) canvas.drawText(label,left(x,labelWidth),baseline,text);
+                else drawGlyph(canvas,mediaIcon,x);
+                x += prefixWidth + gap;
+            }
+            drawGlyph(canvas,ratioIcon,x);
+            canvas.drawText(count,left(x+ratioWidth+gap,countWidth),baseline,text);
         }
     }
 
@@ -91,6 +165,11 @@ final class FlowDesign {
             case "terminal":c.drawRoundRect(2,3,22,21,3,3,p);q.moveTo(6,8);q.lineTo(10,12);q.lineTo(6,16);c.drawLine(13,16,18,16,p);break;
             case "agent":case "agent-filled":q.moveTo(10,5);q.lineTo(12,11);q.lineTo(18,13);q.lineTo(12,15);q.lineTo(10,21);q.lineTo(8,15);q.lineTo(2,13);q.lineTo(8,11);q.close();c.drawLine(18,2,18,8,p);c.drawLine(15,5,21,5,p);if(kind.equals("agent-filled"))p.setStyle(Paint.Style.FILL_AND_STROKE);break;
             case "heart":case "heart-filled":if(kind.equals("heart-filled"))p.setStyle(Paint.Style.FILL);q.moveTo(12,21);q.cubicTo(9,18,2,13,2,8);q.cubicTo(2,1,10,1,12,6);q.cubicTo(14,1,22,1,22,8);q.cubicTo(22,13,15,18,12,21);q.close();break;
+            case "vault":
+                c.drawRoundRect(3,3,21,21,4,4,p);
+                c.drawCircle(12,12,4,p);
+                c.drawLine(12,8,12,10,p);c.drawLine(14,13,16,14,p);c.drawLine(10,13,8,14,p);
+                break;
             case "folder":q.moveTo(3,6);q.lineTo(10,6);q.lineTo(12,9);q.lineTo(21,9);q.lineTo(21,21);q.lineTo(3,21);q.close();break;
             case "flask":q.moveTo(9,3);q.lineTo(15,3);q.moveTo(10,3);q.lineTo(10,9);q.lineTo(3,20);q.lineTo(21,20);q.lineTo(14,9);q.lineTo(14,3);c.drawLine(7,14,17,14,p);break;
             case "book":q.moveTo(12,5);q.quadTo(7,2,2,4);q.lineTo(2,20);q.quadTo(7,18,12,21);q.quadTo(17,18,22,20);q.lineTo(22,4);q.quadTo(17,2,12,5);q.lineTo(12,21);c.drawLine(5,8,9,9,p);c.drawLine(15,9,19,8,p);break;
@@ -109,6 +188,8 @@ final class FlowDesign {
             case "object":q.moveTo(12,2);q.lineTo(22,7);q.lineTo(22,17);q.lineTo(12,22);q.lineTo(2,17);q.lineTo(2,7);q.close();q.moveTo(2,7);q.lineTo(12,12);q.lineTo(22,7);q.moveTo(12,12);q.lineTo(12,22);break;
             case "scan":q.moveTo(3,8);q.lineTo(3,3);q.lineTo(8,3);q.moveTo(16,3);q.lineTo(21,3);q.lineTo(21,8);q.moveTo(21,16);q.lineTo(21,21);q.lineTo(16,21);q.moveTo(8,21);q.lineTo(3,21);q.lineTo(3,16);c.drawCircle(12,12,4,p);break;
             case "undo":q.moveTo(8,3);q.lineTo(3,8);q.lineTo(8,13);q.moveTo(3,8);q.lineTo(14,8);q.cubicTo(23,8,23,21,14,21);break;
+            case "text":c.drawRoundRect(4,2,20,22,3,3,p);c.drawLine(8,7,16,7,p);c.drawLine(8,12,16,12,p);c.drawLine(8,17,13,17,p);break;
+            case "history":c.drawArc(3,3,21,21,-90,305,false,p);q.moveTo(2,3);q.lineTo(2,9);q.lineTo(8,9);q.moveTo(12,7);q.lineTo(12,12);q.lineTo(16,14);break;
             case "grid":for(int x=3;x<18;x+=10)for(int y=3;y<18;y+=10)c.drawRoundRect(x,y,x+7,y+7,1.5f,1.5f,p);break;
             case "feed":c.drawRoundRect(4,3,20,21,3,3,p);c.drawLine(4,8,20,8,p);c.drawLine(8,17,16,17,p);break;
             case "image":c.drawRoundRect(3,3,21,21,3,3,p);c.drawCircle(8,8,1.5f,p);q.moveTo(3,18);q.lineTo(10,11);q.lineTo(14,15);q.lineTo(17,12);q.lineTo(21,16);break;

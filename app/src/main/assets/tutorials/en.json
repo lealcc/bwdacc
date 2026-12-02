@@ -60,7 +60,7 @@
       "summary": "Prompts, workflows, aspect ratios and batches.",
       "steps": [
         "Tap the compact pill to write. In the Image/Video selector, choose workflow, aspect ratio, resolution and result count where available.",
-        "Under + › Images, import up to three images. They join the Gallery and become references when supported. Library uses saved images.",
+        "Under + › Images, import up to three images. They join the Vault and become references when supported. Library uses saved images.",
         "Tap the arrow to generate. Queue and progress appear in the app; time depends on the PC, model and settings. Check the queue in Settings › Connection."
       ],
       "id": "create",
@@ -138,19 +138,19 @@
       "summary": "Test, refine and save what you like.",
       "steps": [
         "Open Prompter from the top menu. Your prompt stays after generation so you can keep refining it.",
-        "Double-tap media or use the heart to save it to your collection. It then appears in Feed and Gallery.",
+        "Double-tap media or use the heart to save it to your collection. It then appears in Feed and Vault.",
         "Unsaved generations expire from the app after 24 hours. Clearing Prompter removes temporary tests; ComfyUI files remain."
       ],
       "id": "prompter",
       "icon": "flask"
     },
     {
-      "title": "Gallery, Feed and Projects",
+      "title": "Vault, Feed and Projects",
       "summary": "Find and organize your creations.",
       "steps": [
-        "The top menu switches between Feed, Gallery, Prompter, Projects and Fragments. Gallery is your collection; Feed displays your posts.",
+        "Vault shows images, videos and writing together. Tap a card to open that specific result.",
         "Create a project, choose a cover and add media from its menu. Rename projects to suit your work.",
-        "Deleting from Gallery removes media from every area of the app. Use multi-selection to delete several items. Review the confirmation before deleting."
+        "Deleting from Vault removes media from every area of the app. Use multi-selection to delete several items. Review the confirmation before deleting."
       ],
       "id": "library",
       "icon": "grid"

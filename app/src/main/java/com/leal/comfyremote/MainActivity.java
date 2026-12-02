@@ -65,7 +65,7 @@ public final class MainActivity extends Activity {
     private static final int PICK_PRESET_IMAGES=5;
     private static final int PICK_LIPSYNC_AUDIO=6;
     private LipsyncSheet lipsyncSheet,pickingLipsync;
-    private static final int PAIR_DESKTOP=6;
+    private static final int PAIR_DESKTOP=27;
     private ReferencePreset.Store referenceStore;
     private ReferenceJobs referenceJobs;
     private ReferenceStudio referenceStudio;
@@ -94,6 +94,13 @@ public final class MainActivity extends Activity {
     };
     private final List<Runnable> hideReveals = new ArrayList<>();
     private EditText serverInput;
+    private Button forgetDesktop, connectButton;
+    private String displayedPairingId;
+    private volatile int connectionEpoch;
+    private DesktopNetwork desktopNetwork;
+    private boolean pairingRejected;
+    private Runnable nextConnectionCheck;
+    private int reconnectDelayMs;
     private TextView connection, workflowNameView, queue, result, coverCount, headerTitle, connectionMode;
     private ServerMonitor serverMonitor;
     private LinearLayout workflowDetails;
@@ -113,6 +120,16 @@ public final class MainActivity extends Activity {
     private int visibleCount = 20;
     private MasonryGallery gallery;
     private LinearLayout galleryPage;
+    private final List<VaultTile> vaultTiles = new ArrayList<>();
+    private List<VaultTextHistory.Entry> vaultWriting = java.util.Collections.emptyList();
+
+    private static final class VaultTile {
+        final Generation media;
+        final VaultTextHistory.Entry writing;
+        final long time;
+        VaultTile(Generation media) { this.media=media; writing=null; time=media.createdAt; }
+        VaultTile(VaultTextHistory.Entry writing) { this.writing=writing; media=null; time=writing.time; }
+    }
     private MasonryGallery.Adapter galleryAdapter;
     private Button privacyButton;
     private boolean owlControlsUnlocked;
@@ -158,6 +175,7 @@ public final class MainActivity extends Activity {
     private final java.util.Set<String> editUploads = new java.util.HashSet<>();
     private VersionViewer versionViewer;
     private int selectedTab;
+    private TextStudio textStudio;
     private LinearLayout prompterPage,prompterList,projectsPage,advancedSettings,memorySettings;
     private android.widget.FrameLayout fragmentsPage;private int fragmentReturnTab;
     private String activeProjectId="",pendingProjectCover="",prompterSession="";
@@ -403,7 +421,6 @@ public final class MainActivity extends Activity {
         workflowDetails.addView(serverToggle);
         connectionPanel = column();
         connectionPanel.setVisibility(View.GONE);
-        connectionPanel.addView(text(UiLanguage.t("Desktop pareado"), 13, MUTED, false));
         serverInput = new EditText(this);
         styleInput(serverInput);
         serverInput.setSingleLine(true);
@@ -413,14 +430,14 @@ public final class MainActivity extends Activity {
         // The origin is an internal transport identity, not an editable product setting.
         serverInput.setVisibility(View.GONE);connectionPanel.addView(serverInput);
         connectionMode=text(DesktopConnection.description(this),15,TEXT,true);connectionPanel.addView(connectionMode);
-        Button pairButton=button(UiLanguage.t("Parear com Desktop"),ACCENT,BG);FlowDesign.labelIcon(pairButton,"qr");pairButton.getCompoundDrawables()[0].setColorFilter(BG,android.graphics.PorterDuff.Mode.SRC_IN);connectionPanel.addView(pairButton);
+        Button pairButton=button(UiLanguage.t("PC ou Google Colab"),ACCENT,BG);FlowDesign.labelIcon(pairButton,"qr");pairButton.getCompoundDrawables()[0].setColorFilter(BG,android.graphics.PorterDuff.Mode.SRC_IN);connectionPanel.addView(pairButton);
         pairButton.setOnClickListener(v->startActivityForResult(new Intent(this,PairingActivity.class),PAIR_DESKTOP));
         Button tailscaleButton=button(UiLanguage.t("Tailscale · acesso fora de casa"),FIELD,TEXT);connectionPanel.addView(tailscaleButton);
         FlowDesign.labelIcon(tailscaleButton,"connection");tailscaleButton.setOnClickListener(v->ConnectionGuide.show(this));
-        Button forgetDesktop=button(UiLanguage.t("Esquecer pareamento"),FIELD,MUTED);connectionPanel.addView(forgetDesktop);
+        forgetDesktop=button(UiLanguage.t("Esquecer pareamento"),FIELD,MUTED);connectionPanel.addView(forgetDesktop);
         forgetDesktop.setVisibility(DesktopConnection.endpoint(this).isEmpty()?View.GONE:View.VISIBLE);
-        forgetDesktop.setOnClickListener(v->new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Esquecer este Desktop?")).setMessage(UiLanguage.t("Gerações salvas permanecem. Remova também este celular na lista Dispositivos do Desktop para revogar o acesso.")).setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Esquecer"),(d,w)->{stopProgressSocket();DesktopConnection.forget(this);connected=false;polling=false;baseUrl=null;serverInput.setText("");connectionMode.setText(DesktopConnection.description(this));getPreferences(0).edit().remove("server").apply();connection.setText(UiLanguage.t("Desktop não pareado"));}).show());
-        Button connectButton = button(UiLanguage.t("Conectar"), ACCENT, BG);
+        forgetDesktop.setOnClickListener(v->new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Esquecer este Desktop?")).setMessage(UiLanguage.t("Gerações salvas permanecem. Remova também este celular na lista Dispositivos do Desktop para revogar o acesso.")).setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Esquecer"),(d,w)->{DesktopConnection.forget(this);getPreferences(0).edit().remove("server").apply();syncDesktopPairing();}).show());
+        connectButton = button(UiLanguage.t("Conectar"), ACCENT, BG);
         connectButton.setVisibility(DesktopConnection.endpoint(this).isEmpty()?View.GONE:View.VISIBLE);
         connectionPanel.addView(connectButton);
         workflowDetails.addView(connectionPanel);
@@ -434,7 +451,7 @@ public final class MainActivity extends Activity {
         coversSetting.setText(UiLanguage.t("Usar capas falsas")); coversSetting.setTextColor(TEXT);
         coversSetting.setChecked(privateCoversEnabled);
         privacySettings.addView(coversSetting, new LinearLayout.LayoutParams(-1, dp(48)));
-        privacySettings.addView(text(UiLanguage.t("Prioriza gerações SFW da galeria, na proporção do original. Capas pré-configuradas são a reserva. A coruja na tela inicial controla o modo privado."), 12, MUTED, false));
+        privacySettings.addView(text(UiLanguage.t("Prioriza gerações SFW do Vault, na proporção do original. Capas pré-configuradas são a reserva. A coruja na tela inicial controla o modo privado."), 12, MUTED, false));
         coversSetting.setOnCheckedChangeListener((control, checked) -> {
             if(versionViewer!=null){versionViewer.cancelMotion();versionViewer.conceal();versionViewer.stopVideo();}
             privateCoversEnabled = checked;
@@ -479,15 +496,39 @@ public final class MainActivity extends Activity {
 
         gallery = new MasonryGallery(this);
         galleryAdapter = new MasonryGallery.Adapter() {
-            public double aspect(int position){return galleryAspect(gallerySets.get(position));}
-            public String key(int position){return familyId(gallerySets.get(position));}
-            public int getCount() { return gallerySets.size(); }
-            public Object getItem(int position) { return gallerySets.get(position); }
-            public long getItemId(int position) { return position; }
-            boolean video(int position){Generation item=gallerySets.get(position);return !selecting&&"video".equals(item.mediaKind)&&!covered(item)&&"done".equals(item.state);}
+            public void notifyDataSetChanged() {
+                rebuildVaultTiles();
+                super.notifyDataSetChanged();
+            }
+            public int getCount(){return vaultTiles.size();}
+            public Object getItem(int position) {
+                VaultTile tile=vaultTiles.get(position);
+                return tile.writing==null ? tile.media : tile.writing;
+            }
+            public long getItemId(int position){return position;}
+            public double aspect(int position) {
+                Object item=getItem(position);
+                if (item instanceof Generation) return galleryAspect((Generation)item);
+                return ((VaultTextHistory.Entry)item).excerpt.length()>140 ? 0.82 : 1.13;
+            }
+            public String key(int position) {
+                Object item=getItem(position);
+                if (item instanceof VaultTextHistory.Entry) return ((VaultTextHistory.Entry)item).key();
+                Generation media=(Generation)item;
+                return selectedTab==1 ? "media/"+media.id : familyId(media);
+            }
+            boolean video(int position) {
+                Object item=getItem(position);
+                if (!(item instanceof Generation)) return false;
+                Generation media=(Generation)item;
+                return !selecting && "video".equals(media.mediaKind) && !covered(media) && "done".equals(media.state);
+            }
             void playback(View view,boolean active){if(view.getTag() instanceof GalleryVideoPreview)((GalleryVideoPreview)view.getTag()).active(active&&galleryAutoplay&&appResumed);}
             public View getView(int position, View recycled, android.view.ViewGroup parent) {
-                return galleryTile(gallerySets.get(position));
+                Object item=getItem(position);
+                if (item instanceof Generation) return galleryTile((Generation)item);
+                VaultTextHistory.Entry text=(VaultTextHistory.Entry)item;
+                return VaultTextHistory.card(textStudio,text,()->openVaultWriting(text));
             }
         };
         gallery.setAdapter(galleryAdapter);
@@ -497,13 +538,17 @@ public final class MainActivity extends Activity {
         galleryPage.addView(galleryActions);
         updateGalleryActions();
         galleryPage.addView(gallery, new LinearLayout.LayoutParams(-1, 0, 1));
-        TextView galleryEmpty = text(UiLanguage.t("Sua galeria começa aqui\nCrie uma imagem para adicionar à coleção."), 15, MUTED, false);
+        TextView galleryEmpty = text(UiLanguage.t("Nenhuma mídia ainda."), 15, MUTED, false);
         galleryEmpty.setGravity(Gravity.CENTER);
         galleryEmpty.setPadding(dp(24), 0, dp(24), 0);
         galleryPage.addView(galleryEmpty, new LinearLayout.LayoutParams(-1, 0, 1));
         gallery.setEmptyView(galleryEmpty);
         root.addView(galleryPage, new LinearLayout.LayoutParams(-1, 0, 1));
         fragmentsPage=new android.widget.FrameLayout(this);fragmentsPage.setVisibility(View.GONE);root.addView(fragmentsPage,new LinearLayout.LayoutParams(-1,0,1));
+        textStudio=new TextStudio(this,new TextStudio.Host(){public String address()throws Exception{return checkedUrl();}public JSONObject json(String method,String url,JSONObject body)throws Exception{return requestJson(method,url,body);}public java.util.List<ReferencePreset> fragments(){java.util.List<ReferencePreset> list=new java.util.ArrayList<>();if(referenceStore!=null)for(ReferencePreset p:referenceStore.all())if(!p.hidden()||!hideAllNsfw)list.add(p);return list;}});textStudio.view.setVisibility(View.GONE);root.addView(textStudio.view,new LinearLayout.LayoutParams(-1,0,1));
+        textStudio.historyChanged = () -> {
+            if (selectedTab==1) { readVaultWriting(); galleryAdapter.notifyDataSetChanged(); updateGalleryActions(); }
+        };
         page.removeView(createPage);
         createPage.setVisibility(View.VISIBLE);
         LinearLayout dock = column();
@@ -614,6 +659,22 @@ public final class MainActivity extends Activity {
         workflowCard.removeView(workflowOptions); workflowCard.removeView(workflowDetails);
         workflowCard.setPadding(dp(16), dp(12), dp(16), dp(12));
         workflowNameView.setTextSize(16);
+        LinearLayout writingSettings = settingsSection(generationSettings,"edit",UiLanguage.t("Escrita"),"");
+        LinearLayout writingControls = column();
+        textStudio.advancedWritingSettings(writingControls);
+        writingSettings.addView(writingControls);
+        writingControls.setVisibility(View.GONE);
+        LinearLayout writingHeader = (LinearLayout) writingSettings.getChildAt(0);
+        TextView writingTitle = (TextView) writingHeader.getChildAt(0);
+        writingTitle.setCompoundDrawables(FlowDesign.icon(this,"edit",19),null,FlowDesign.icon(this,"down",16),null);
+        writingHeader.setMinimumHeight(dp(48));
+        writingHeader.setFocusable(true);
+        writingHeader.setOnClickListener(v -> {
+            boolean expand = writingControls.getVisibility() != View.VISIBLE;
+            writingControls.setVisibility(expand ? View.VISIBLE : View.GONE);
+            writingTitle.setCompoundDrawables(FlowDesign.icon(this,"edit",19),null,FlowDesign.icon(this,expand?"up":"down",16),null);
+        });
+        gap(generationSettings,12);
         memorySettings=column();generationSettings.addView(memorySettings);buildMemorySettings();gap(generationSettings,16);
         advancedSettings=column();generationSettings.addView(advancedSettings);
         loraButton = button(UiLanguage.t("LoRAs · selecionar e ajustar"), FIELD, TEXT);
@@ -631,7 +692,7 @@ public final class MainActivity extends Activity {
         light.setOnCheckedChangeListener((v,on)->{getPreferences(0).edit().putBoolean("motion_light",on).apply();if(appResumed)motionLight.start(on);});
         LinearLayout playback=settingsSection(coverSettings,"play",UiLanguage.t("Reprodução"),UiLanguage.t("Vídeos visíveis começam no mudo."));
         android.widget.Switch autoplay=new android.widget.Switch(this);autoplay.setText(UiLanguage.t("Autoplay"));autoplay.setTextColor(TEXT);autoplay.setChecked(galleryAutoplay);playback.addView(autoplay,new LinearLayout.LayoutParams(-1,dp(48)));
-        autoplay.setOnCheckedChangeListener((v,on)->{galleryAutoplay=on;getPreferences(0).edit().putBoolean("gallery_autoplay",on).apply();gallery.setPlaybackEnabled(on&&appResumed);syncFeedPlayback();});
+        autoplay.setOnCheckedChangeListener((v,on)->{galleryAutoplay=on;getPreferences(0).edit().putBoolean("gallery_autoplay",on).apply();gallery.setPlaybackEnabled(on&&appResumed&&galleryPage.isShown());syncFeedPlayback();});
         privacyOptions=column();LinearLayout privacy=privacyOptions;privacy.setPadding(dp(16),dp(8),dp(16),dp(8));
         privacy.addView(text(UiLanguage.t("Capas SFW protegem mídias privadas."),12,MUTED,false));
         privacySettings.removeView(coversSetting);coversSetting.setText(UiLanguage.t("Capas stealth"));privacy.addView(coversSetting,new LinearLayout.LayoutParams(-1,dp(48)));
@@ -683,21 +744,46 @@ public final class MainActivity extends Activity {
         renderFeed();
         showTab(true);
         handler.post(expireTrials);
-        if (getPreferences(0).contains("server")) connect();
-        else { workflowDetails.setVisibility(View.VISIBLE); connectionPanel.setVisibility(View.VISIBLE); }
-        if(state!=null){activeProjectId=state.getString("activeProjectId","");fragmentReturnTab=Math.max(0,Math.min(3,state.getInt("fragmentReturnTab",0)));selectTab(state.getInt("selectedTab",0),false);}
+        syncDesktopPairing();
+        if(state!=null){activeProjectId=state.getString("activeProjectId","");fragmentReturnTab=Math.max(0,Math.min(5,state.getInt("fragmentReturnTab",0)));selectTab(state.getInt("selectedTab",0),false);if(selectedTab==5)textStudio.restoreRoute(state);if(selectedTab==5&&state.getBoolean("fromVault")){textStudio.returnToVault=()->selectTab(1);textStudio.syncBack();}}
         boolean reopenSettings=UiLanguage.reopenSettings(this);
         if(reopenSettings)handler.post(this::openSettings);
         Appearance.refresh(root);
         if(helpCenter!=null)handler.post(()->{if(!isFinishing()&&!isDestroyed())helpCenter.start(state,reopenSettings);});
     }
 
-    private String sectionName(int tab){return new String[]{UiLanguage.t("Feed"),UiLanguage.t("Galeria"),UiLanguage.t("Prompter"),UiLanguage.t("Projetos"),UiLanguage.t("Fragmentos")}[Math.max(0,Math.min(4,tab))];}
+    private void openVaultWriting(VaultTextHistory.Entry entry) {
+        selectTab(5);
+        textStudio.returnToVault = () -> selectTab(1);
+        textStudio.openFromVault(entry);
+        textStudio.syncBack();
+    }
+
+    private void readVaultWriting() {
+        try { vaultWriting = textStudio.store.vaultHistory(); }
+        catch (Exception e) {
+            vaultWriting = java.util.Collections.emptyList();
+            Toast.makeText(this,UiLanguage.t("Não foi possível ler o histórico de textos."),Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void rebuildVaultTiles() {
+        vaultTiles.clear();
+        if (selectedTab!=1) {
+            for (Generation cover : gallerySets) vaultTiles.add(new VaultTile(cover));
+            return;
+        }
+        for (Generation item : visibleGenerations) vaultTiles.add(new VaultTile(item));
+        if (!selecting) for (VaultTextHistory.Entry entry : vaultWriting) vaultTiles.add(new VaultTile(entry));
+        vaultTiles.sort((a,b)->Long.compare(b.time,a.time));
+    }
+
+    private String sectionName(int tab){return new String[]{UiLanguage.t("Feed"),"Vault",UiLanguage.t("Prompter"),UiLanguage.t("Projetos"),UiLanguage.t("Fragmentos"),UiLanguage.t("Textos")}[Math.max(0,Math.min(5,tab))];}
     private void showNavigation(){
         hideKeyboard(dockPrompt);LinearLayout menu=column();menu.setPadding(dp(8),dp(8),dp(8),dp(8));
         android.widget.PopupWindow popup=new android.widget.PopupWindow(menu,dp(224),-2,true);popup.setBackgroundDrawable(round(FlowDesign.SURFACE,22,BORDER));popup.setElevation(dp(12));popup.setOutsideTouchable(true);
-        String[] icons={"feed","grid","flask","folder","layers"};
-        for(int i=0;i<5;i++){final int tab=i;Button choice=button(sectionName(i),i==selectedTab?FIELD:Color.TRANSPARENT,TEXT);choice.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);choice.setCompoundDrawables(FlowDesign.icon(this,icons[i],18),null,i==selectedTab?FlowDesign.icon(this,"check",16):null,null);choice.setCompoundDrawablePadding(dp(12));choice.setSelected(i==selectedTab);menu.addView(choice,new LinearLayout.LayoutParams(-1,dp(48)));
+        String[] icons={"feed","vault","flask","folder","layers","text"};
+        for(int i=0;i<6;i++){final int tab=i;Button choice=button(sectionName(i),i==selectedTab?FIELD:Color.TRANSPARENT,TEXT);choice.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);choice.setCompoundDrawables(FlowDesign.icon(this,icons[i],18),null,i==selectedTab?FlowDesign.icon(this,"check",16):null,null);choice.setCompoundDrawablePadding(dp(12));choice.setSelected(i==selectedTab);menu.addView(choice,new LinearLayout.LayoutParams(-1,dp(48)));
             choice.setOnClickListener(v->{popup.dismiss();if(tab==3){saveDraft();activeProjectId="";selectTab(3,false);if(mainFold!=null)mainFold.setCollapsed(true);}else selectTab(tab);});}
         popup.setAnimationStyle(0);popup.setEnterTransition(UiMotion.menuTransition(sectionButton,dp(208)));popup.setExitTransition(UiMotion.menuTransition(sectionButton,dp(208)));
         popup.showAsDropDown(sectionButton,sectionButton.getWidth()-dp(224),dp(4));
@@ -723,19 +809,22 @@ public final class MainActivity extends Activity {
         selectTab(selected,true);
     }
     private void selectTab(int selected,boolean save) {
+        if (selected != 5) textStudio.returnToVault = null;
         boolean changed=selectedTab!=selected;
-        if(save&&selectedTab!=4)saveDraft();if(selected==4&&selectedTab!=4&&save)fragmentReturnTab=selectedTab;handler.removeCallbacks(persistDraft);selectedTab=selected;
+        if(textStudio!=null)textStudio.pause();if(save&&selectedTab<4)saveDraft();if(selected==4&&selectedTab!=4&&save)fragmentReturnTab=selectedTab;handler.removeCallbacks(persistDraft);selectedTab=selected;
         selecting=false;selectedGenerations.clear();
         for(Runnable hide:hideReveals)hide.run();hideGalleryReveal();hideKeyboard(dockPrompt);
         headerTitle.setText(UiLanguage.t("bwdacc"));boolean grid=selected==1||selected==3&&!activeProjectId.isEmpty();
-        mainScroll.setVisibility(grid||selected==4?View.GONE:View.VISIBLE);galleryPage.setVisibility(grid?View.VISIBLE:View.GONE);
+        if (selected==1) readVaultWriting();
+        mainScroll.setVisibility(grid||selected>=4?View.GONE:View.VISIBLE);galleryPage.setVisibility(grid?View.VISIBLE:View.GONE);
         fragmentsPage.setVisibility(selected==4?View.VISIBLE:View.GONE);if(selected==4){fragmentsPage.removeAllViews();fragmentsPage.addView(referenceStudio.library(0),new android.widget.FrameLayout.LayoutParams(-1,-1));}
         feedPage.setVisibility(selected==0?View.VISIBLE:View.GONE);prompterPage.setVisibility(selected==2?View.VISIBLE:View.GONE);projectsPage.setVisibility(selected==3&&!grid?View.VISIBLE:View.GONE);
         sectionButton.setText(sectionName(selected));sectionButton.setContentDescription(UiLanguage.t("Navegar · ")+sectionName(selected));if(save&&mainFold!=null)mainFold.setCollapsed(true);
-        if(selected!=4){bindingFields=true;dockPrompt.setText(getPreferences(0).getString(mainDraftKey(),""));bindingFields=false;mainReferences.bind();}
-        UiMotion.hide(quickOptions);generationDock.setVisibility(selected==4||selected==3&&!grid?View.GONE:View.VISIBLE);
+        if(selected<4){bindingFields=true;dockPrompt.setText(getPreferences(0).getString(mainDraftKey(),""));bindingFields=false;mainReferences.bind();}
+        UiMotion.hide(quickOptions);generationDock.setVisibility(selected>=4||selected==3&&!grid?View.GONE:View.VISIBLE);
+        textStudio.view.setVisibility(selected==5?View.VISIBLE:View.GONE);textStudio.visible(selected==5);result.setVisibility(selected==5?View.GONE:View.VISIBLE);
         renderFeed();gallery.setPlaybackEnabled(galleryAutoplay&&appResumed&&grid);mainScroll.post(()->mainScroll.scrollTo(0,0));
-        if(changed)UiMotion.enter(selected==4?fragmentsPage:grid?galleryPage:mainScroll);
+        if(changed)UiMotion.enter(selected==5?textStudio.view:selected==4?fragmentsPage:grid?galleryPage:mainScroll);
     }
     private boolean published(Generation item){return !item.temporary&&visibleGeneration(item);}
     private List<Generation> trialItems(){List<Generation> result=new ArrayList<>();for(Generation item:generations)if(prompterSession.equals(item.trialSession)&&visibleGeneration(item))result.add(item);return result;}
@@ -752,7 +841,7 @@ public final class MainActivity extends Activity {
         if(!item.temporary||!"done".equals(item.state)||!thumbFile(item.id).isFile())return;
         long expiry=item.expiresAt;item.temporary=false;item.expiresAt=0;
         if(!saveFeed()){item.temporary=true;item.expiresAt=expiry;Toast.makeText(this,UiLanguage.t("Falha ao salvar. Tente novamente."),Toast.LENGTH_LONG).show();return;}
-        Toast.makeText(this,UiLanguage.t("Salva no Feed e na Galeria"),Toast.LENGTH_SHORT).show();renderFeed();if(versionViewer!=null)versionViewer.refresh();
+        Toast.makeText(this,UiLanguage.t("Salva no Feed e no Vault"),Toast.LENGTH_SHORT).show();renderFeed();if(versionViewer!=null)versionViewer.refresh();
     }
     void cleanupExpiredTrials(){
         if(runButton==null||!runButton.isEnabled()||videoSubmitting||!editUploads.isEmpty())return;
@@ -1081,7 +1170,7 @@ public final class MainActivity extends Activity {
         Button button=button("",Color.TRANSPARENT,TEXT);FlowDesign.symbol(button,"agent",UiLanguage.t("Modo Agente"));updateAgentChip(button,owner);
         button.setOnClickListener(v->{boolean on=!agentEnabled(owner);getPreferences(0).edit().putBoolean(agentKey(owner),on).apply();updateAgentChip(button,owner);
             if(owner!=null)owner.saveEditDraft();Toast.makeText(this,on?UiLanguage.t("Agente ativado: a LLM prepara o prompt antes de gerar."):UiLanguage.t("Agente desativado: prompt direto ao workflow."),Toast.LENGTH_SHORT).show();});
-        button.setOnLongClickListener(v->{new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Modo Agente")).setMessage(UiLanguage.t("Uma LLM local reescreve seu pedido para o modelo escolhido. O prompt original fica salvo.\n\nNSFW desligado: Qwen 3.8 27B.\nNSFW ligado: Qwen 3.8 27B Heretic.\n\nAs duas variantes usam as mesmas instruções por workflow e mantêm o text encoder original.")).setPositiveButton(UiLanguage.t("Entendi"),null).show();return true;});return button;
+        button.setOnLongClickListener(v->{new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Modo Agente")).setMessage(UiLanguage.t("Agente ativado: a LLM prepara o prompt antes de gerar.")+"\n\n"+PromptAgent.MODEL).setPositiveButton(UiLanguage.t("Entendi"),null).show();return true;});return button;
     }
     private void updateAgentChip(Button chip,VersionViewer owner){
         if(chip==null)return;boolean supported=PromptAgent.target(agentTemplate(owner))!=null,on=supported&&agentEnabled(owner);
@@ -1104,7 +1193,7 @@ public final class MainActivity extends Activity {
         WorkflowDependencies.verify(graph,ReferenceGraphs.schema(referenceJobs.server,address,WorkflowDependencies.types(graph)));
     }
 
-    private String memoryProfile(){return MemoryProfiles.normalize(getPreferences(0).getString("memory_profile","24"));}
+    private String memoryProfile(){ColabSession cloud=DesktopConnection.colab(this);if(cloud!=null)return cloud.profile;return MemoryProfiles.normalize(getPreferences(0).getString("memory_profile","24"));}
     private void buildMemorySettings(){
         if(memorySettings==null)return;memorySettings.removeAllViews();LinearLayout group=settingsSection(memorySettings,"memory",UiLanguage.t("Memória da GPU"),UiLanguage.t("Escolha a placa do servidor."));
         LinearLayout choices=row();choices.setPadding(dp(4),dp(4),dp(4),dp(4));choices.setBackground(round(BG,18,0));group.addView(choices);String current=memoryProfile();
@@ -1127,12 +1216,12 @@ public final class MainActivity extends Activity {
         if(recipe!=null&&operation.equals(recipe.optString("operation"))&&(!owner.animationEditor||recipe.getJSONObject("options").optBoolean("turbo")== (owner.editingVideo()?owner.editTurbo:owner.turbo))){JSONObject graph=GenerationRecipe.configured(recipe);return operation.startsWith("video")?LoraSupport.videoLoader(graph):graph;}
         if(owner.extending)return videoGraph(owner.editTurbo);
         if(owner.editingVideo())try(InputStream in=getAssets().open("workflows/minimax_h3_video_edit_api.json")){JSONObject graph=new JSONObject(new String(read(in,1_000_000),StandardCharsets.UTF_8));graph.getJSONObject("11").getJSONObject("inputs").put("steps",owner.editTurbo?4:20);return graph;}
-        return owner.animationEditor?videoGraph(owner.turbo):bundledWorkflow(ImageEditWorkflow.asset(!hideAllNsfw&&getPreferences(0).getBoolean("snofs_"+owner.draftKey(),true)));
+        return owner.animationEditor?videoGraph(owner.turbo):bundledWorkflow(ImageEditWorkflow.asset(!hideAllNsfw&&colabHas("snofs_klein_edit_api")&&getPreferences(0).getBoolean("snofs_"+owner.draftKey(),true)));
     }
 
     private void applyReferenceAssets(JSONObject graph,List<ReferencePreset> presets,String address,List<String> explicit,List<Generation> sources)throws Exception{
         if(hideAllNsfw)LoraPrivacy.filterPresets(presets);
-        boolean refVideo=ReferenceBindings.ref2va(graph);int capacity=refVideo?3:VideoWorkflow.matches(graph)?0:ReferenceSupport.capacity(graph);
+        boolean refVideo=ReferenceBindings.ref2va(graph);int capacity=refVideo?(graph.has("source_video")?3:VideoWorkflow.MAX_PICTURES):VideoWorkflow.matches(graph)?0:ReferenceSupport.capacity(graph);
         List<String> merged=new ArrayList<>(explicit);java.util.Set<String> sourceIds=new java.util.HashSet<>();for(Generation source:sources)sourceIds.add(source.id);
         if(refVideo){JSONObject input=graph.getJSONObject("8").getJSONObject("inputs");int occupied=0;for(Iterator<String> keys=input.keys();keys.hasNext();)if(keys.next().startsWith("ref_images."))occupied++;capacity-=occupied;merged.clear();}
         for(ReferencePreset.Picture image:ReferenceBindings.pictures(presets,refVideo,address)){
@@ -1147,17 +1236,6 @@ public final class MainActivity extends Activity {
             StringBuilder names=new StringBuilder();for(ReferencePreset p:presets){if(names.length()>0)names.append(", ");names.append(p.prefix()).append(p.name);}
             for(Iterator<String> ids=graph.keys();ids.hasNext();){JSONObject node=graph.getJSONObject(ids.next());if(node.optString("class_type").startsWith("Save")){JSONObject meta=node.optJSONObject("_meta");if(meta==null)meta=new JSONObject();meta.put("momentos_references",names.toString());node.put("_meta",meta);}}
         }
-    }
-
-    private void prepareTaggedVideo(JSONObject graph,List<ReferencePreset> presets,boolean hasFrames,boolean turbo,String address)throws Exception{
-        if(hasFrames||!ReferenceBindings.hasVisual(presets,address))return;
-        // Reference images are subjects, not keyframes. Use the installed Ref2VA model for that mode.
-        JSONObject reference;try(InputStream in=getAssets().open("workflows/minimax_h3_video_edit_api.json")){reference=new JSONObject(new String(read(in,1_000_000),StandardCharsets.UTF_8));}
-        for(String id:new String[]{"4","19","20","21"})graph.put(id,reference.getJSONObject(id));
-        graph.getJSONObject("21").getJSONObject("inputs").getJSONObject("lora_1").put("on",turbo);
-        JSONObject input=graph.getJSONObject("8").getJSONObject("inputs");input.remove("first_frame");input.remove("last_frame");input.put("clip",new JSONArray().put("21").put(1)).put("ref_image_size","match");
-        graph.getJSONObject("8").put("class_type","MiniMaxH3ReferenceToVideo");
-        graph.getJSONObject("11").getJSONObject("inputs").put("model",ReferenceSupport.link("21"));graph.getJSONObject("12").getJSONObject("inputs").put("model",ReferenceSupport.link("21"));
     }
 
     private final class TagInput extends EditText {
@@ -1584,18 +1662,18 @@ public final class MainActivity extends Activity {
     }
 
     private void decorateSetTile(android.widget.FrameLayout tile,Generation item){
-        int count=visibleVersions(familyId(item)).size();
+        int count=selectedTab==1 ? 1 : visibleVersions(familyId(item)).size();
         if(count>1){TextView badge=text(String.valueOf(count),12,TEXT,false);badge.setGravity(Gravity.CENTER);badge.setIncludeFontPadding(false);badge.setCompoundDrawables(FlowDesign.icon(this,"layers",16),null,null,null);badge.setCompoundDrawablePadding(dp(4));badge.setPadding(dp(8),0,dp(8),0);badge.setBackground(round(0xCC151719,10,0));
             android.widget.FrameLayout.LayoutParams bp=new android.widget.FrameLayout.LayoutParams(-2,dp(28),Gravity.TOP|Gravity.RIGHT);bp.setMargins(0,dp(8),dp(8),0);tile.addView(badge,bp);}
         if(selecting){addSelectionOverlay(tile,item);return;}
         if(item.prompt!=null&&!item.prompt.trim().isEmpty()){
-            Button reuse=galleryAction("reuse","Reutilizar prompt da capa do conjunto");
+            Button reuse=galleryAction("reuse",selectedTab==1?"Reutilizar prompt":"Reutilizar prompt da capa do conjunto");
             android.widget.FrameLayout.LayoutParams rp=new android.widget.FrameLayout.LayoutParams(dp(44),dp(44),Gravity.LEFT|Gravity.BOTTOM);rp.setMargins(dp(4),0,0,dp(4));tile.addView(reuse,rp);
-            reuse.setOnClickListener(v->{rebuildGallerySets();for(Generation cover:gallerySets)if(familyId(cover).equals(familyId(item))){reusePrompt(cover);return;}});
+            reuse.setOnClickListener(v->{if(selectedTab==1){reusePrompt(item);return;}rebuildGallerySets();for(Generation cover:gallerySets)if(familyId(cover).equals(familyId(item))){reusePrompt(cover);return;}});
         }
-        Button options=galleryAction("more","Opções do conjunto "+familyId(item));
+        Button options=galleryAction("more",selectedTab==1?"Opções":"Opções do conjunto "+familyId(item));
         android.widget.FrameLayout.LayoutParams p=new android.widget.FrameLayout.LayoutParams(dp(44),dp(44),Gravity.RIGHT|Gravity.BOTTOM);p.setMargins(0,0,dp(4),dp(4));tile.addView(options,p);
-        options.setOnClickListener(v->showLibraryActions(options,item,true));
+        options.setOnClickListener(v->showLibraryActions(options,item,selectedTab!=1));
     }
 
     private Button galleryAction(String symbol,String description){
@@ -1611,13 +1689,14 @@ public final class MainActivity extends Activity {
 
     private void updateGalleryActions() {
         if (galleryActions == null) return;
-        if (generationDock != null) generationDock.setVisibility(selecting||selectedTab==4||selectedTab==3&&activeProjectId.isEmpty() ? View.GONE : View.VISIBLE);
+        if (generationDock != null) generationDock.setVisibility(selecting||selectedTab>=4||selectedTab==3&&activeProjectId.isEmpty() ? View.GONE : View.VISIBLE);
         galleryActions.removeAllViews();
         if (!selecting) {
             ProjectAlbum currentProject=selectedTab==3?project(activeProjectId):null;
             if(currentProject!=null){Button back=button("",Color.TRANSPARENT,TEXT);FlowDesign.symbol(back,"left",UiLanguage.t("Voltar aos projetos"));galleryActions.addView(back,new LinearLayout.LayoutParams(dp(44),dp(48)));back.setOnClickListener(v->{saveDraft();activeProjectId="";selectTab(3,false);});TextView title=text(currentProject.name,15,TEXT,true);title.setMaxLines(1);title.setEllipsize(android.text.TextUtils.TruncateAt.END);galleryActions.addView(title,new LinearLayout.LayoutParams(0,dp(48),1));title.setGravity(Gravity.CENTER_VERTICAL);
                 Button add=button("",Color.TRANSPARENT,TEXT);FlowDesign.symbol(add,"plus",UiLanguage.t("Adicionar gerações ao projeto"));galleryActions.addView(add,new LinearLayout.LayoutParams(dp(44),dp(48)));add.setOnClickListener(v->projectPicker(currentProject,false));Button more=button("⋮",Color.TRANSPARENT,TEXT);more.setContentDescription(UiLanguage.t("Opções do projeto ")+currentProject.name);galleryActions.addView(more,new LinearLayout.LayoutParams(dp(44),dp(48)));more.setOnClickListener(v->projectMenu(more,currentProject));return;}
-            TextView count = text(gallerySets.size() + (gallerySets.size()==1?UiLanguage.t(" mídia"):UiLanguage.t(" mídias")), 13, MUTED, false);
+            int total = selectedTab==1 ? visibleGenerations.size()+vaultWriting.size() : gallerySets.size();
+            TextView count = text(total + (total==1?UiLanguage.t(" mídia"):UiLanguage.t(" mídias")), 13, MUTED, false);
             count.setGravity(Gravity.CENTER_VERTICAL);
             galleryActions.addView(count, new LinearLayout.LayoutParams(0, dp(48), 1));
             Button reference = button(UiLanguage.t("+ Imagem"), Color.TRANSPARENT, TEXT);
@@ -1634,11 +1713,13 @@ public final class MainActivity extends Activity {
                 updateGalleryActions();
                 galleryAdapter.notifyDataSetChanged();
             });
-            FlowDesign.symbol(select,"select",UiLanguage.t("Selecionar vários itens"));galleryActions.addView(select,new LinearLayout.LayoutParams(dp(48),dp(48)));
+            select.setEnabled(selectedTab!=1||!visibleGenerations.isEmpty());select.setAlpha(select.isEnabled()?1f:.38f);
+            FlowDesign.symbol(select,"select",UiLanguage.t(selectedTab==1?"Selecionar imagens e vídeos":"Selecionar vários itens"));galleryActions.addView(select,new LinearLayout.LayoutParams(dp(48),dp(48)));
             return;
         }
         java.util.Set<String> eligible=new java.util.HashSet<>();
-        for(Generation item:gallerySets)if(canDeleteSet(item))eligible.addAll(GenerationStorage.familyIds(generations,java.util.Collections.singleton(item.id)));
+        if(selectedTab==1){for(Generation item:visibleGenerations)if(canDelete(item))eligible.add(item.id);}
+        else for(Generation item:gallerySets)if(canDeleteSet(item))eligible.addAll(GenerationStorage.familyIds(generations,java.util.Collections.singleton(item.id)));
         final boolean all = !eligible.isEmpty() && selectedGenerations.containsAll(eligible);
         Button selectAll = button(all ? UiLanguage.t("Limpar") : UiLanguage.t("Todas"), Color.TRANSPARENT, TEXT);
         selectAll.setOnClickListener(v -> {
@@ -1662,7 +1743,9 @@ public final class MainActivity extends Activity {
 
     private void addSelectionOverlay(android.widget.FrameLayout tile, Generation item) {
         if (!selecting) return;
-        List<Generation> eligible=canDeleteSet(item)?versions(familyId(item)):new ArrayList<>();
+        List<Generation> eligible;
+        if(selectedTab==1) eligible=canDelete(item)?java.util.Collections.singletonList(item):java.util.Collections.emptyList();
+        else eligible=canDeleteSet(item)?versions(familyId(item)):java.util.Collections.emptyList();
         boolean selected=!eligible.isEmpty();for(Generation member:eligible)selected &= selectedGenerations.contains(member.id);
         final boolean allSelected=selected;
         TextView overlay = text(!eligible.isEmpty() ? (selected ? "✓" : "○") : UiLanguage.t("Em andamento"), 20, TEXT, true);
@@ -1679,7 +1762,11 @@ public final class MainActivity extends Activity {
 
     private void confirmDeleteSelected() {
         final java.util.Set<String> ids = new java.util.HashSet<>(selectedGenerations);
-        confirmDeleteSets(ids);
+        if (selectedTab==1) {
+            if (!ids.isEmpty()) new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Apagar ")+ids.size()+UiLanguage.t(" itens de todo o app?"))
+                .setNegativeButton(UiLanguage.t("Cancelar"),null)
+                .setPositiveButton(UiLanguage.t("Apagar"),(d,w)->deleteGenerations(ids)).show();
+        } else confirmDeleteSets(ids);
     }
     private boolean canDeleteSet(Generation item){
         for(Generation member:versions(familyId(item)))if(!canDelete(member))return false;
@@ -1689,7 +1776,7 @@ public final class MainActivity extends Activity {
         java.util.Set<String> ids=GenerationStorage.familyIds(generations,selected);if(ids.isEmpty())return;
         for(Generation member:generations)if(ids.contains(member.id)&&!canDelete(member)){Toast.makeText(this,UiLanguage.t("O conjunto ainda tem gerações em andamento. Aguarde concluir ou use Sanitize para limpar tudo."),Toast.LENGTH_LONG).show();return;}
         new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Apagar ")+ids.size()+UiLanguage.t(" itens de todo o app?"))
-            .setMessage(UiLanguage.t("Apaga todas as versões dos conjuntos selecionados, inclusive ocultas, no Feed, Galeria, Prompter e Projetos. Referências cadastradas e arquivos do ComfyUI permanecem. Não é possível desfazer."))
+            .setMessage(UiLanguage.t("Apaga todas as versões dos conjuntos selecionados, inclusive ocultas, no Feed, Vault, Prompter e Projetos. Referências cadastradas e arquivos do ComfyUI permanecem. Não é possível desfazer."))
             .setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Apagar"),(d,w)->runStorageAction(selected,true,false,false)).show();
     }
 
@@ -1788,7 +1875,124 @@ public final class MainActivity extends Activity {
         return value;
     }
 
+    private boolean colabHas(String... ids) {
+        ColabSession session=DesktopConnection.colab(this);
+        if(session==null)return true;
+        for(String id:ids)if(session.installed.contains(id))return true;
+        return false;
+    }
+    private boolean requireColabPack(String title,String... ids) {
+        if(colabHas(ids))return true;
+        Toast.makeText(this,"No notebook, escolha "+title+", rode a célula e leia o novo QR.",Toast.LENGTH_LONG).show();
+        return false;
+    }
+    private void selectColabWorkflow() {
+        ColabSession cloud=DesktopConnection.colab(this);
+        if(cloud==null)return;
+        try(InputStream input=getAssets().open("workflows/catalog.json")){
+            JSONArray catalog=new JSONObject(new String(read(input,1_000_000),StandardCharsets.UTF_8)).getJSONArray("workflows");
+            JSONObject first=null;
+            for(int i=0;i<catalog.length();i++){
+                JSONObject entry=catalog.getJSONObject(i);
+                if(!cloud.installed.contains(entry.getString("id")))continue;
+                if(entry.getString("name").equals(workflowName))return;
+                if(first==null)first=entry;
+            }
+            if(first!=null)activateWorkflow(bundledWorkflow(first.getString("base_graph")),first.getString("name"));
+            else if(cloud.installed.contains("klein_edit_api") && !ImageEditWorkflow.KLEIN.equals(workflowName))
+                activateWorkflow(bundledWorkflow(ImageEditWorkflow.asset(false)),ImageEditWorkflow.KLEIN);
+        }catch(Exception e){result.setText(e.getMessage());}
+    }
+
+    private void syncDesktopPairing() {
+        if (!vaultUiReady || connectButton == null) return;
+        String id = DesktopConnection.deviceId(this);
+        if (id.equals(displayedPairingId)) return;
+        displayedPairingId = id;
+        selectColabWorkflow();
+        pairingRejected = false;
+        serverInput.setText(DesktopConnection.endpoint(this));
+        connectionMode.setText(UiLanguage.t(DesktopConnection.description(this)));
+        int visibility = id.isEmpty() ? View.GONE : View.VISIBLE;
+        forgetDesktop.setVisibility(visibility);
+        connectButton.setVisibility(visibility);
+        if (!id.isEmpty()) {
+            if (appResumed && desktopNetwork != null) desktopNetworkChanged(desktopNetwork.available());
+            return;
+        }
+        stopConnectionChecks();
+        baseUrl=null;
+        connection.setText(UiLanguage.t("Desktop não pareado")); connection.setTextColor(MUTED);
+        queue.setText("");
+        workflowDetails.setVisibility(View.VISIBLE); connectionPanel.setVisibility(View.VISIBLE);
+    }
+
+    private static final class ServerResponseError extends IOException {
+        final int code;
+        ServerResponseError(int code,String message){super(message);this.code=code;}
+    }
+    private String connectionFailure(Exception error) {
+        int code=error instanceof ServerResponseError?((ServerResponseError)error).code:0;
+        if(code==401)return UiLanguage.t("Acesso recusado. Pareie novamente.");
+        if (identityFailure(error)) return UiLanguage.t("Identidade do Desktop não conferiu. Gere outro QR e confira o computador.");
+        if(code==503)return UiLanguage.t("Desktop pareado · ComfyUI indisponível");
+        return UiLanguage.t("Desktop salvo · sem conexão");
+    }
+    private static boolean identityFailure(Exception error) {
+        for (Throwable cause=error; cause!=null; cause=cause.getCause())
+            if (cause instanceof java.security.cert.CertificateException || cause instanceof javax.net.ssl.SSLPeerUnverifiedException)
+                return true;
+        return false;
+    }
+    private void stopConnectionChecks() {
+        ++connectionEpoch;
+        if (nextConnectionCheck != null) handler.removeCallbacks(nextConnectionCheck);
+        nextConnectionCheck = null;
+        polling = false;
+        connected = false;
+        stopProgressSocket();
+    }
+    private void desktopNetworkChanged(boolean available) {
+        if (displayedPairingId == null || displayedPairingId.isEmpty() || pairingRejected) return;
+        if (available) { connect(); return; }
+        stopConnectionChecks();
+        connection.setText(UiLanguage.t("Desktop salvo · sem conexão"));
+        connection.setTextColor(MUTED);
+        queue.setText(UiLanguage.t("Sem conexão · nova tentativa automática"));
+    }
+    private void scheduleConnectionCheck(int epoch, Runnable task, int delayMs) {
+        if (!polling || epoch != connectionEpoch) return;
+        if (nextConnectionCheck != null) handler.removeCallbacks(nextConnectionCheck);
+        nextConnectionCheck = task;
+        handler.postDelayed(task, delayMs);
+    }
+    private void retryDesktop(int epoch) {
+        scheduleConnectionCheck(epoch, () -> checkDesktop(epoch), reconnectDelayMs);
+        reconnectDelayMs = Math.min(30_000, reconnectDelayMs * 2);
+    }
+    private void desktopFailed(int epoch, Exception error) {
+        if (epoch != connectionEpoch) return;
+        connected = false;
+        stopProgressSocket();
+        connection.setText(connectionFailure(error));
+        connection.setTextColor(MUTED);
+        pairingRejected = (error instanceof ServerResponseError && ((ServerResponseError)error).code == 401) || identityFailure(error);
+        if (pairingRejected) {
+            stopConnectionChecks();
+            queue.setText("");
+            connectionPanel.setVisibility(View.VISIBLE);
+        } else {
+            queue.setText(UiLanguage.t("Sem conexão · nova tentativa automática"));
+            retryDesktop(epoch);
+        }
+    }
     private void connect() {
+        stopConnectionChecks();
+        pairingRejected = false;
+        if (!appResumed || desktopNetwork == null || !desktopNetwork.available()) {
+            desktopNetworkChanged(false);
+            return;
+        }
         try { baseUrl = checkedUrl(); }
         catch (Exception e) {
             connected = false;
@@ -1796,37 +2000,49 @@ public final class MainActivity extends Activity {
             workflowDetails.setVisibility(View.VISIBLE); connectionPanel.setVisibility(View.VISIBLE);
             return;
         }
-        stopProgressSocket();
-        connected = false;
         connection.setText(UiLanguage.t("● Conectando"));
         connection.setTextColor(MUTED);
         final String address = baseUrl;
-        for (Generation item : generations) if (item.serverAddress.isEmpty() && ("queued".equals(item.state) || "running".equals(item.state)))
+        boolean migrated = false;
+        for (Generation item : generations) if (item.serverAddress.isEmpty() && ("queued".equals(item.state) || "running".equals(item.state))) {
             item.serverAddress = getPreferences(0).getString("server", address);
-        saveFeed();
-        if (!polling) { polling = true; poll(); }
+            migrated = true;
+        }
+        if (migrated) saveFeed();
+        reconnectDelayMs = 2000;
+        polling = true;
+        checkDesktop(connectionEpoch);
+    }
+    private void checkDesktop(int epoch) {
+        if (!polling || epoch != connectionEpoch) return;
+        final String address = baseUrl;
+        final String deviceId = displayedPairingId;
         worker.execute(() -> {
+            if (epoch != connectionEpoch) return;
             try {
-                getJson(address + "/system_stats");
+                JSONObject status = getJson(address + "/bwdacc/status");
+                if (!status.getBoolean("paired") || !status.getString("deviceId").equals(deviceId))
+                    throw new javax.net.ssl.SSLPeerUnverifiedException(UiLanguage.t("Identidade divergente."));
+                boolean ready = status.getBoolean("engineReady");
                 runOnUiThread(() -> {
-                    if (!address.equals(baseUrl)) return;
-                    connected = true;
+                    if (epoch!=connectionEpoch || !address.equals(baseUrl)) return;
+                    connected = ready;
                     getPreferences(0).edit().putString("server", address).apply();
-                    connection.setText(UiLanguage.t("● Conectado"));
-                    connection.setTextColor(MINT);
-                    connectionPanel.setVisibility(View.GONE);
-                    if (!polling) { polling = true; poll(); }
-                    refreshPending();
+                    connection.setText(ready?UiLanguage.t("● Conectado"):UiLanguage.t("Desktop pareado · ComfyUI indisponível"));
+                    connection.setTextColor(ready?MINT:MUTED);
+                    if (ready) {
+                        reconnectDelayMs = 2000;
+                        connectionPanel.setVisibility(View.GONE);
+                        if (UiLanguage.t("Servidor indisponível. Retomando quando conectar…").contentEquals(result.getText()))
+                            result.setText(UiLanguage.t("Conexão restabelecida. Verificando resultados…"));
+                        poll(epoch);
+                    } else {
+                        queue.setText("");
+                        retryDesktop(epoch);
+                    }
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> {
-                    if (!address.equals(baseUrl)) return;
-                    connected = false;
-                    connection.setText(UiLanguage.t("● Offline"));
-                    connection.setTextColor(MUTED);
-                    workflowDetails.setVisibility(View.VISIBLE); connectionPanel.setVisibility(View.VISIBLE);
-                    result.setText(UiLanguage.t("Conexão falhou: ") + e.getMessage());
-                });
+                runOnUiThread(() -> desktopFailed(epoch,e));
             }
         });
     }
@@ -1835,7 +2051,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, code, data);
         if(referenceStudio!=null&&referenceStudio.audio.result(request,code,data))return;
         if(request==PICK_LIPSYNC_AUDIO){LipsyncSheet target=pickingLipsync;pickingLipsync=null;if(target!=null&&code==RESULT_OK&&data!=null&&data.getData()!=null)target.picked(data.getData());return;}
-        if(request==PAIR_DESKTOP){if(code==RESULT_OK){for(int i=0;i<connectionPanel.getChildCount();i++)connectionPanel.getChildAt(i).setVisibility(View.VISIBLE);serverInput.setText(DesktopConnection.endpoint(this));serverInput.setVisibility(View.GONE);connectionMode.setText(DesktopConnection.description(this));connect();}return;}
+        if(request==PAIR_DESKTOP){syncDesktopPairing();return;}
         if(request==PICK_PRESET_IMAGES){if(code==RESULT_OK&&data!=null)importPresetImages(data);else pendingPresetPick=null;return;}
         if(request==PICK_PROJECT_COVER){if(code==RESULT_OK&&data!=null&&data.getData()!=null)importProjectCover(data.getData());return;}
         if (request == PICK_ANIMATION_IMAGE) {
@@ -1891,15 +2107,16 @@ public final class MainActivity extends Activity {
     private void chooseWorkflow() {
         final List<String> names = new ArrayList<>(); final List<JSONObject> graphs = new ArrayList<>();
         try {
+            ColabSession cloud=DesktopConnection.colab(this);
             if (workflow != null) rememberWorkflow(workflow, workflowName);
             try(InputStream input=getAssets().open("workflows/catalog.json")){
                 JSONArray catalog=new JSONObject(new String(read(input,1_000_000),StandardCharsets.UTF_8)).getJSONArray("workflows");
-                for(int i=0;i<catalog.length();i++){JSONObject entry=catalog.getJSONObject(i);names.add(entry.getString("name"));graphs.add(bundledWorkflow(entry.getString("base_graph")));}
+                for(int i=0;i<catalog.length();i++){JSONObject entry=catalog.getJSONObject(i);if(cloud!=null && !cloud.installed.contains(entry.getString("id")))continue;names.add(entry.getString("name"));graphs.add(bundledWorkflow(entry.getString("base_graph")));}
             }
-            names.add(ImageEditWorkflow.KLEIN);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(false)));
-            if(!hideAllNsfw){names.add(ImageEditWorkflow.SNOFS);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(true)));}
+            if(cloud==null || cloud.installed.contains("klein_edit_api")){names.add(ImageEditWorkflow.KLEIN);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(false)));}
+            if(!hideAllNsfw && (cloud==null || cloud.installed.contains("snofs_klein_edit_api"))){names.add(ImageEditWorkflow.SNOFS);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(true)));}
             File[] saved = new File(getFilesDir(), "workflows").listFiles((dir, name) -> name.endsWith(".json"));
-            if (saved != null) {
+            if (cloud==null && saved != null) {
                 java.util.Arrays.sort(saved, (a, b) -> a.getName().compareTo(b.getName()));
                 for (File file : saved) {
                     try (InputStream input = VaultFiles.open(file)) {
@@ -1911,6 +2128,7 @@ public final class MainActivity extends Activity {
                 }
             }
         } catch (Exception e) { Toast.makeText(this, UiLanguage.t("Falha ao abrir workflows: ") + e.getMessage(), Toast.LENGTH_LONG).show(); return; }
+        if(names.isEmpty()){Toast.makeText(this,"Este pacote atua em uma mídia do Vault. Abra a mídia e escolha a ferramenta.",Toast.LENGTH_LONG).show();return;}
         WorkflowPicker.show(this,names,graphs,workflowName,VideoWorkflow.matches(workflow),memoryProfile(),position->{
             String prompt=dockPrompt.getText().toString();List<String> refs=new ArrayList<>(mainReferences.ids);
             try {activateWorkflow(graphs.get(position),names.get(position));mainReferences.replace(refs);dockPrompt.setText(prompt);saveDraft();if(settingsDialog!=null)settingsDialog.dismiss();rebuildQuickOptions();}
@@ -2080,7 +2298,7 @@ public final class MainActivity extends Activity {
     }
 
     private void saveDraft() {
-        if(selectedTab==4)return;
+        if(selectedTab>=4)return;
         if (!bindingFields && dockPrompt != null && hasIdeaField())
             getPreferences(0).edit().putString(mainDraftKey(), dockPrompt.getText().toString()).apply();
     }
@@ -2126,7 +2344,7 @@ public final class MainActivity extends Activity {
     }
 
     private JSONObject builtInReferenceWorkflow(boolean video) throws Exception {
-        try(InputStream input=getAssets().open(video?"workflows/minimax_h3_i2v_api.json":"workflows/"+ImageEditWorkflow.asset(!hideAllNsfw))) {
+        try(InputStream input=getAssets().open(video?"workflows/minimax_h3_i2v_api.json":"workflows/"+ImageEditWorkflow.asset(!hideAllNsfw && colabHas("snofs_klein_edit_api")))) {
             return new JSONObject(new String(read(input,1_000_000),StandardCharsets.UTF_8));
         }
     }
@@ -2144,7 +2362,9 @@ public final class MainActivity extends Activity {
         boolean clipMode(){return owner!=null&&owner.editingVideo();}
         boolean framesMode(){return !clipMode()&&videoMode()&&(owner==null?videoFirstLast:owner.firstLastFrame);}
         String key(){if(owner!=null&&owner.extending)return "refs_video_extend_"+owner.currentId;if(clipMode())return "refs_video_edit_"+owner.currentId;String key=owner==null?"refs_workflow_"+(selectedTab==2?"prompter_":selectedTab==3?"project_"+activeProjectId+"_":"")+workflowName:(owner.animationEditor?"refs_video_":"refs_edit_")+owner.currentId;return key+(videoMode()?(framesMode()?"_frames":"_single"):"");}
-        int capacity(){if(owner!=null&&owner.extending)return 1;if(clipMode())return 3;return videoMode()?(framesMode()?2:1):owner==null?ReferenceSupport.capacity(workflow):3;}
+        int capacity(){if(owner!=null&&owner.extending)return 1;if(clipMode())return 3;return videoMode()?VideoWorkflow.capacity(framesMode()):owner==null?ReferenceSupport.capacity(workflow):3;}
+        boolean videoPictures(){return videoMode()&&!framesMode()&&!clipMode()&&(owner==null||!owner.extending);}
+        int photoLimit(){return videoPictures()?Math.max(0,capacity()-selectedIds().size()):3;}
         String base(){return clipMode()?owner.currentId:owner==null||videoMode()?"":owner.currentId;}
         List<String> selectedIds(){List<String> selected=new ArrayList<>();for(String id:ids)if(!id.isEmpty())selected.add(id);return selected;}
         boolean usable(Generation item){return item!=null&&visibleGeneration(item)&&"done".equals(item.state)&&("image".equals(item.mediaKind)?imageFile(item.id).exists():clipMode()&&item.id.equals(owner.currentId)&&videoFile(item.id).exists());}
@@ -2165,13 +2385,25 @@ public final class MainActivity extends Activity {
             if(framesMode()){
                 addFrameBox(0);Button swap=button("",Color.TRANSPARENT,MUTED);FlowDesign.symbol(swap,"swap",UiLanguage.t("Inverter quadros"));addView(swap,new LinearLayout.LayoutParams(dp(40),dp(48)));
                 swap.setOnClickListener(v->{String first=ids.get(0);ids.set(0,ids.get(1));ids.set(1,first);save();refresh();});addFrameBox(1);
-            }else for(int i=0;i<ids.size();i++) {
-                final String id=ids.get(i);Generation item=findGeneration(id);android.widget.FrameLayout tile=new android.widget.FrameLayout(MainActivity.this);
-                ImageView image=referenceImage(item);image.setContentDescription(videoMode()?UiLanguage.t("Imagem inicial"):UiLanguage.t("Referência ")+(i+1));
-                tile.addView(image,new android.widget.FrameLayout.LayoutParams(dp(58),dp(58),Gravity.CENTER));
-                if(!id.equals(base())){Button remove=button("",0xDD202123,TEXT);FlowDesign.symbol(remove,"close",UiLanguage.t("Remover referência ")+(i+1));tile.addView(remove,new android.widget.FrameLayout.LayoutParams(dp(32),dp(32),Gravity.TOP|Gravity.RIGHT));remove.setOnClickListener(v->{ids.remove(id);save();refresh();});}
-                else {image.setContentDescription(clipMode()?UiLanguage.t("Clipe base da edição"):UiLanguage.t("Imagem base"));if(clipMode()){TextView badge=text("▶",12,TEXT,false);badge.setGravity(Gravity.CENTER);badge.setBackground(round(0xAA202123,8,0));tile.addView(badge,new android.widget.FrameLayout.LayoutParams(dp(22),dp(22),Gravity.BOTTOM|Gravity.RIGHT));}}
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66));lp.rightMargin=dp(6);addView(tile,lp);
+            }else {
+                LinearLayout tiles=this;
+                if(videoPictures()&&!ids.isEmpty()){
+                    android.widget.HorizontalScrollView strip=new android.widget.HorizontalScrollView(MainActivity.this);
+                    tiles=row();strip.addView(tiles);addView(strip,new LinearLayout.LayoutParams(-1,-2));
+                }
+                for(int i=0;i<ids.size();i++) {
+                    final String id=ids.get(i);Generation item=findGeneration(id);android.widget.FrameLayout tile=new android.widget.FrameLayout(MainActivity.this);
+                    ImageView image=referenceImage(item);image.setContentDescription(videoPictures()&&ids.size()==1?UiLanguage.t("Imagem inicial"):UiLanguage.t("Referência ")+(i+1));
+                    tile.addView(image,new android.widget.FrameLayout.LayoutParams(dp(58),dp(58),Gravity.CENTER));
+                    if(videoPictures()&&ids.size()>1){
+                        TextView number=text(String.valueOf(i+1),11,TEXT,true);number.setGravity(Gravity.CENTER);
+                        number.setBackground(round(0xDD202123,8,0));
+                        tile.addView(number,new android.widget.FrameLayout.LayoutParams(dp(22),dp(22),Gravity.BOTTOM|Gravity.LEFT));
+                    }
+                    if(!id.equals(base())){Button remove=button("",0xDD202123,TEXT);FlowDesign.symbol(remove,"close",UiLanguage.t("Remover referência ")+(i+1));tile.addView(remove,new android.widget.FrameLayout.LayoutParams(dp(32),dp(32),Gravity.TOP|Gravity.RIGHT));remove.setOnClickListener(v->{ids.remove(id);save();refresh();});}
+                    else {image.setContentDescription(clipMode()?UiLanguage.t("Clipe base da edição"):UiLanguage.t("Imagem base"));if(clipMode()){TextView badge=text("▶",12,TEXT,false);badge.setGravity(Gravity.CENTER);badge.setBackground(round(0xAA202123,8,0));tile.addView(badge,new android.widget.FrameLayout.LayoutParams(dp(22),dp(22),Gravity.BOTTOM|Gravity.RIGHT));}}
+                    LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66));lp.rightMargin=dp(6);tiles.addView(tile,lp);
+                }
             }
             setVisibility(framesMode()||!ids.isEmpty()?VISIBLE:GONE);
             if(owner!=null&&owner.dialog.getWindow()!=null&&exposedPrivate())owner.dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -2257,22 +2489,24 @@ public final class MainActivity extends Activity {
         if(ids.isEmpty())return;Generation source=findGeneration(ids.get(0));if(source==null)return;
         openViewer(source);if(versionViewer==null||!source.id.equals(versionViewer.currentId))return;
         versionViewer.openEditor(true);versionViewer.references.replace(ids);versionViewer.instruction.setText(prompt);versionViewer.instruction.setSelection(prompt.length());versionViewer.saveEditDraft();
-        if(ids.size()>2)Toast.makeText(this,UiLanguage.t("MiniMax usa duas referências: quadro inicial e final."),Toast.LENGTH_LONG).show();
     }
 
     private void pickReference(boolean animate) {ReferenceTray tray=activeReferences();if(tray!=null&&tray.framesMode()){chooseFrameTarget(true);return;}pickReference(animate,-1);}
     private void pickReference(boolean animate,int slot) {
         ReferenceTray tray=activeReferences();if(tray==null)return;
+        int limit=slot<0?tray.photoLimit():1;
+        if(limit==0){Toast.makeText(this,UiLanguage.t("Referências excedem o limite do workflow."),Toast.LENGTH_LONG).show();return;}
         getPreferences(0).edit().putString("pending_reference_context",tray.key()).putBoolean("pending_reference_private",!hideAllNsfw)
-            .putInt("pending_reference_slot",slot).putString("pending_reference_prompt",activePrompt().getText().toString()).putBoolean("pending_reference_animate",animate&&tray.owner==null).putInt("pending_reference_capacity",tray.capacity()).apply();
-        if(!PhotoPicker.launch(this,slot<0?3:1,PICK_ANIMATION_IMAGE))Toast.makeText(this,UiLanguage.t("Nenhuma galeria de fotos disponível neste aparelho."),Toast.LENGTH_LONG).show();
+            .putInt("pending_reference_slot",slot).putString("pending_reference_prompt",activePrompt().getText().toString()).putBoolean("pending_reference_animate",animate&&tray.owner==null).putInt("pending_reference_capacity",tray.capacity()).putInt("pending_reference_pick_limit",limit).apply();
+        if(!PhotoPicker.launch(this,limit,PICK_ANIMATION_IMAGE))Toast.makeText(this,UiLanguage.t("Nenhuma galeria de fotos disponível neste aparelho."),Toast.LENGTH_LONG).show();
     }
 
     private void importReferenceImages(Intent data) {
         List<Uri> uris=new ArrayList<>();if(data.getClipData()!=null){for(int i=0;i<data.getClipData().getItemCount();i++){Uri uri=data.getClipData().getItemAt(i).getUri();if(uri!=null&&!uris.contains(uri))uris.add(uri);}}
         else if(data.getData()!=null)uris.add(data.getData());
         if(uris.isEmpty())return;
-        if(uris.size()>3){Toast.makeText(this,UiLanguage.t("Selecione até três imagens por importação."),Toast.LENGTH_LONG).show();return;}
+        int pickLimit=getPreferences(0).getInt("pending_reference_pick_limit",3);
+        if(uris.size()>pickLimit){Toast.makeText(this,UiLanguage.t("Limite de ")+pickLimit+UiLanguage.t(" imagens neste workflow."),Toast.LENGTH_LONG).show();return;}
         final String context=getPreferences(0).getString("pending_reference_context","");final String inputPrompt=getPreferences(0).getString("pending_reference_prompt","");final boolean makePrivate=getPreferences(0).getBoolean("pending_reference_private",true),animate=getPreferences(0).getBoolean("pending_reference_animate",false);
         final int slot=getPreferences(0).getInt("pending_reference_slot",-1);
         getPreferences(0).edit().remove("pending_reference_context").apply();
@@ -2290,7 +2524,10 @@ public final class MainActivity extends Activity {
                 ReferenceTray tray=activeReferences();
                 if(animate){openAnimationReferences(ids,inputPrompt);}
                 else if(tray!=null&&context.equals(tray.key())&&slot>=0){tray.setFrame(slot,ids.get(0));}
-                else if(tray!=null&&context.equals(tray.key())){List<String> selected=new ArrayList<>();if(!tray.base().isEmpty())selected.add(tray.base());selected.addAll(ids);for(String id:tray.selectedIds())if(!selected.contains(id))selected.add(id);attachSelected(tray,selected);
+                else if(tray!=null&&context.equals(tray.key())){List<String> selected=new ArrayList<>();
+                    if(tray.videoPictures()){selected.addAll(tray.selectedIds());selected.addAll(ids);}
+                    else{if(!tray.base().isEmpty())selected.add(tray.base());selected.addAll(ids);for(String id:tray.selectedIds())if(!selected.contains(id))selected.add(id);}
+                    attachSelected(tray,selected);
                     if(tray.capacity()>0&&selected.size()>tray.capacity())Toast.makeText(this,UiLanguage.t("Todas salvas. Este workflow usa até ")+tray.capacity()+UiLanguage.t(" referências por vez."),Toast.LENGTH_LONG).show();}
                 else if(!context.isEmpty()){
                     try{JSONArray draft=new JSONArray(getPreferences(0).getString(context,"[]"));int limit=getPreferences(0).getInt("pending_reference_capacity",0);if(slot>=0){while(draft.length()<2)draft.put("");draft.put(slot,ids.get(0));}else for(String id:ids)if(draft.length()<limit)draft.put(id);getPreferences(0).edit().putString(context,draft.toString()).apply();}catch(Exception ignored){}
@@ -2369,6 +2606,8 @@ public final class MainActivity extends Activity {
         boolean existing=getPreferences(0).contains(tray.key());tray.bind();if(!existing&&!previous.isEmpty())tray.replace(previous);rebuildOptionsFor(viewer);
     }
     private void switchComposerMode(boolean video){
+        if(video && !requireColabPack("Criar, animar e estender vídeo","minimax_h3_i2v_api","minimax_h3_turbo_api"))return;
+        if(!video && !requireColabPack("um pacote de imagem","moss_t2i_api","kromoss_t2i_api","ideogram4_t2i_api","krea2_raw_api","klein_edit_api","snofs_klein_edit_api"))return;
         if(video==VideoWorkflow.matches(workflow))return;String prompt=dockPrompt.getText().toString();List<String> refs=mainReferences.selectedIds();
         try{
             if(video){boolean turbo=getPreferences(0).getBoolean("last_video_turbo",true);activateWorkflow(videoGraph(turbo),turbo?VideoWorkflow.TURBO:VideoWorkflow.STANDARD);if(!refs.isEmpty())mainReferences.replace(refs);}
@@ -2379,11 +2618,13 @@ public final class MainActivity extends Activity {
         }catch(Exception e){result.setText(UiLanguage.t("Falha ao trocar modo: ")+e.getMessage());}
     }
     private void chooseImageEditModel(VersionViewer viewer){
+        ColabSession cloud=DesktopConnection.colab(this);
         try{List<String> names=new ArrayList<>();List<JSONObject> graphs=new ArrayList<>();
-            names.add(ImageEditWorkflow.KLEIN);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(false)));
-            if(!hideAllNsfw){names.add(ImageEditWorkflow.SNOFS);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(true)));}
+            if(cloud==null || cloud.installed.contains("klein_edit_api")){names.add(ImageEditWorkflow.KLEIN);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(false)));}
+            if(!hideAllNsfw && (cloud==null || cloud.installed.contains("snofs_klein_edit_api"))){names.add(ImageEditWorkflow.SNOFS);graphs.add(bundledWorkflow(ImageEditWorkflow.asset(true)));}
+            if(names.isEmpty()){Toast.makeText(this,"Escolha um pacote de edição no notebook.",Toast.LENGTH_LONG).show();return;}
             WorkflowPicker.show(this,names,graphs,viewerAdvancedName(viewer),false,memoryProfile(),index->{
-                getPreferences(0).edit().remove(reuseKey(viewer)).putBoolean("snofs_"+viewer.draftKey(),index==1).apply();viewer.rebuildOptions();},null);
+                getPreferences(0).edit().remove(reuseKey(viewer)).putBoolean("snofs_"+viewer.draftKey(),ImageEditWorkflow.SNOFS.equals(names.get(index))).apply();viewer.rebuildOptions();},null);
         }catch(Exception e){Toast.makeText(this,UiLanguage.t("Falha ao abrir modelos de edição: ")+e.getMessage(),Toast.LENGTH_LONG).show();}
     }
     private void chooseVideoModel(VersionViewer viewer,View anchor){
@@ -2498,7 +2739,7 @@ public final class MainActivity extends Activity {
         menu.getMenu().add(UiLanguage.t("Renomear")).setOnMenuItemClickListener(m->{editProject(p,null);return true;});
         menu.getMenu().add(UiLanguage.t("Escolher capa")).setOnMenuItemClickListener(m->{projectPicker(p,true);return true;});
         menu.getMenu().add(UiLanguage.t("Enviar capa")).setOnMenuItemClickListener(m->{pendingProjectCover=p.id;getPreferences(0).edit().putString("pending_project_cover",p.id).apply();Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT);pick.setType("image/*");pick.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(pick,PICK_PROJECT_COVER);return true;});
-        menu.getMenu().add(UiLanguage.t("Apagar projeto")).setOnMenuItemClickListener(m->{new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Apagar ")+p.name+"?").setMessage(UiLanguage.t("Remove apenas a organização do projeto. Gerações continuam no Feed e na Galeria.")).setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Apagar"),(d,w)->{
+        menu.getMenu().add(UiLanguage.t("Apagar projeto")).setOnMenuItemClickListener(m->{new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Apagar ")+p.name+"?").setMessage(UiLanguage.t("Remove apenas a organização do projeto. Gerações continuam no Feed e no Vault.")).setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Apagar"),(d,w)->{
             int at=projects.indexOf(p);projects.remove(p);if(!saveProjects()){projects.add(at,p);return;}saveDraft();for(Generation item:generations)item.projectIds.remove(p.id);saveFeed();File cover=projectCoverFile(p);if(cover!=null)VaultFiles.delete(cover);if(activeProjectId.equals(p.id))activeProjectId="";selectTab(3,false);
         }).show();return true;});showIconMenu(menu);
     }
@@ -2724,6 +2965,7 @@ public final class MainActivity extends Activity {
     }
 
     private void runWorkflow() {
+        if(!requireColabPack("um pacote de criação de imagem ou vídeo","moss_t2i_api","kromoss_t2i_api","ideogram4_t2i_api","krea2_raw_api","klein_edit_api","snofs_klein_edit_api","minimax_h3_i2v_api","minimax_h3_turbo_api"))return;
         if(VideoWorkflow.matches(workflow)){submitVideo(null);return;}
         if (!connected || baseUrl == null || !baseUrl.equals(
                 serverInput.getText().toString().trim().replaceAll("/+$", ""))) {
@@ -2851,6 +3093,7 @@ public final class MainActivity extends Activity {
         return changed;
     }
     private void watchProgress(String address,String client,String id){
+        if(DesktopConnection.isColab(this))return;
         if(progressSocket!=null&&progressSocket.address.equals(address)&&progressSocket.clientId.equals(client)&&progressJob.equals(id)&&!progressSocket.ended)return;
         long now=System.currentTimeMillis();if(now<progressRetryAt)return;
         stopProgressSocket();progressJob=id;int epoch=progressEpoch;progressRetryAt=now+5000;
@@ -2896,14 +3139,15 @@ public final class MainActivity extends Activity {
         @Override protected void onDetachedFromWindow(){removeCallbacks(tick);super.onDetachedFromWindow();}
     }
 
-    private void poll() {
-        if (!polling || baseUrl == null) return;
+    private void poll(int epoch) {
+        if (!polling || epoch != connectionEpoch || baseUrl == null) return;
         final String address = baseUrl;
         List<String> pending = new ArrayList<>();
         for (Generation item : generations) {
             if (("queued".equals(item.state) || "running".equals(item.state)) && (item.serverAddress.isEmpty() || address.equals(item.serverAddress))) pending.add(item.id);
         }
         worker.execute(() -> {
+            if (epoch != connectionEpoch) return;
             try {
                 JSONObject state = getJson(address + "/queue");
                 JSONArray waiting = state.optJSONArray("queue_pending");
@@ -2911,7 +3155,7 @@ public final class MainActivity extends Activity {
                 int p = waiting == null ? 0 : waiting.length();
                 int r = running == null ? 0 : running.length();
                 runOnUiThread(() -> {
-                    if (!address.equals(baseUrl)) return;
+                    if (epoch!=connectionEpoch || !address.equals(baseUrl)) return;
                     if (!connected) {
                         connected = true; connection.setText(UiLanguage.t("● Conectado")); connection.setTextColor(MINT);
                         getPreferences(0).edit().putString("server", address).apply();
@@ -2926,17 +3170,18 @@ public final class MainActivity extends Activity {
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    if (!address.equals(baseUrl)) return;
-                    connected = false; connection.setText(UiLanguage.t("● Reconectando")); connection.setTextColor(MUTED);
-                    queue.setText(UiLanguage.t("Sem conexão · nova tentativa automática"));
-                    if (!pending.isEmpty()) result.setText(UiLanguage.t("Servidor indisponível. Retomando quando conectar…"));
+                    if (epoch!=connectionEpoch || !address.equals(baseUrl)) return;
+                    desktopFailed(epoch,e);
+                    if (!pairingRejected && !pending.isEmpty()) result.setText(UiLanguage.t("Servidor indisponível. Retomando quando conectar…"));
                 });
+                return;
             }
             for (String id : pending) {
+                if(epoch!=connectionEpoch)return;
                 try { inspectResult(address, id); }
                 catch (Exception ignored) { }
             }
-            if (polling) handler.postDelayed(this::poll, 3500);
+            runOnUiThread(() -> scheduleConnectionCheck(epoch, () -> poll(epoch), 3500));
         });
     }
 
@@ -3379,7 +3624,7 @@ public final class MainActivity extends Activity {
     private void chooseLipsyncMedia(ReferencePreset preset){
         FlowSheet chooser=new FlowSheet(this,UiLanguage.t("Escolher mídia para Lipsync"),"lipsync");chooser.note(UiLanguage.t("Escolha uma imagem ou vídeo para usar este áudio."));int count=0;
         for(Generation item:generations)if("done".equals(item.state)&&visibleGeneration(item)){count++;chooser.action(item.workflowName+" · "+UiLanguage.t("video".equals(item.mediaKind)?"Vídeo":"Imagem"),"video".equals(item.mediaKind)?"video":"image",()->{chooser.dialog.dismiss();referenceStudio.audio.copyFragment(preset,audio->{openViewer(item);showLipsync(item,null,audio);});});}
-        if(count==0)chooser.note(UiLanguage.t("Adicione uma imagem ou vídeo à galeria primeiro."));chooser.show();
+        if(count==0)chooser.note(UiLanguage.t("Adicione uma imagem ou vídeo ao Vault primeiro."));chooser.show();
     }
     private void showLipsync(Generation source,JSONObject previous,LipsyncAudio supplied){
         if(!"done".equals(source.state)||source.nsfw&&hideAllNsfw){LipsyncAudio.discard(supplied);return;}
@@ -3438,6 +3683,7 @@ public final class MainActivity extends Activity {
             (compact,size)->submitUpscale(source,compact,size,previous));
     }
     private void submitUpscale(Generation source,boolean compact,int size,JSONObject previous){
+        if(!requireColabPack("o pacote de ampliação correspondente","video".equals(source.mediaKind)?(compact?"open_h3_upscale_compact_api":"open_h3_upscale_api"):"image_upscale_api"))return;
         if(editUploads.contains(source.id))return;
         if(!connected||baseUrl==null){Toast.makeText(this,UiLanguage.t("Conecte ao ComfyUI em Ajustes."),Toast.LENGTH_LONG).show();return;}
         final String address=baseUrl,profile=memoryProfile();final boolean video="video".equals(source.mediaKind),hidden=source.nsfw||!hideAllNsfw;
@@ -3487,6 +3733,7 @@ public final class MainActivity extends Activity {
         }catch(Exception error){runOnUiThread(()->Toast.makeText(this,error.getMessage(),Toast.LENGTH_LONG).show());}});
     }
     private void submitImageTool(Generation source,boolean expand,JSONObject edges,String prompt,JSONObject previous){
+        if(!requireColabPack("Editar e ampliar fotos",expand?"klein_edit_api":"background",expand?"snofs_klein_edit_api":"background"))return;
         if(editUploads.contains(source.id)||(source.nsfw&&hideAllNsfw))return;
         if(!connected||baseUrl==null){Toast.makeText(this,UiLanguage.t("Conecte ao ComfyUI em Ajustes."),Toast.LENGTH_LONG).show();return;}
         final String address=baseUrl,profile=memoryProfile();final boolean hidden=source.nsfw||!hideAllNsfw;
@@ -3578,7 +3825,8 @@ public final class MainActivity extends Activity {
 
     private JSONObject legacyRecipe(Generation item,JSONObject graph,String address)throws Exception{
         boolean video="video".equals(item.mediaKind),edit=!item.parentId.isEmpty();
-        if(video&&!edit&&!VideoWorkflow.matches(graph))throw new IllegalStateException(UiLanguage.t("Este workflow antigo não tem uma configuração reutilizável salva. As novas gerações passam a guardar tudo localmente."));
+        boolean multiPicture=video&&!edit&&ReferenceBindings.ref2va(graph)&&graph.getJSONObject("8").getJSONObject("inputs").has("ref_images.ref_image_1")&&!graph.has("source_video");
+        if(video&&!edit&&!VideoWorkflow.matches(graph)&&!multiPicture)throw new IllegalStateException(UiLanguage.t("Este workflow antigo não tem uma configuração reutilizável salva. As novas gerações passam a guardar tudo localmente."));
         boolean extending=graph.has("momentos_extend_source");JSONObject options=GenerationRecipe.legacyOptions(graph,video);String name=extending?VideoExtendWorkflow.name(options.optBoolean("turbo")):edit?(video?VideoEditWorkflow.name(options.optBoolean("turbo")):"Klein · Referências"):item.workflowName;
         List<String> inputs=GenerationRecipe.inputFiles(graph,video&&edit);JSONArray refs=new JSONArray();
         String source=edit?item.parentId:video?item.sourceId:"";
@@ -3589,7 +3837,7 @@ public final class MainActivity extends Activity {
         }
         // Expanded text is the only immutable description available in old history.
         JSONObject recipe=new JSONObject().put("version",1).put("legacy",true).put("operation",extending?"video_extend":video?(edit?"video_edit":"video"):(edit?"image_edit":"image"))
-            .put("workflowName",name).put("sourceId",source).put("server",address).put("template",GenerationRecipe.legacyTemplate(graph)).put("graph",GenerationRecipe.copy(graph))
+            .put("workflowName",name).put("sourceId",source).put("server",address).put("template",multiPicture?videoGraph(options.optBoolean("turbo")):GenerationRecipe.legacyTemplate(graph)).put("graph",GenerationRecipe.copy(graph))
             .put("promptTemplate",item.prompt).put("prompt",item.prompt).put("nsfw",item.nsfw).put("options",options).put("refs",refs).put("presets",new JSONArray());
         JSONObject template=recipe.getJSONObject("template");for(Iterator<String> ids=template.keys();ids.hasNext();){String id=ids.next();JSONObject values=template.getJSONObject(id).getJSONObject("inputs");for(Iterator<String> keys=values.keys();keys.hasNext();){String key=keys.next();if(item.prompt.equals(values.opt(key)))recipe.put("promptNode",id).put("promptKey",key);}}
         return recipe;
@@ -3598,7 +3846,7 @@ public final class MainActivity extends Activity {
     private List<Generation> restoreRecipeInputs(JSONObject recipe)throws Exception{
         List<Generation> recovered=new ArrayList<>();JSONArray refs=recipe.getJSONArray("refs");String address=recipe.getString("server");
         for(int i=0;i<refs.length();i++){
-            if(generationStorage.deleted(refs.getJSONObject(i).optString("id")))throw new IllegalStateException(UiLanguage.t("Uma referência original foi apagada da Galeria. Ela não será restaurada automaticamente."));
+            if(generationStorage.deleted(refs.getJSONObject(i).optString("id")))throw new IllegalStateException(UiLanguage.t("Uma referência original foi apagada do Vault. Ela não será restaurada automaticamente."));
             JSONObject data=refs.getJSONObject(i);Generation existing=findGeneration(data.getString("id"));Generation ref=existing==null?Generation.fromJson(data):existing;
             boolean video="video".equals(ref.mediaKind);File local=video?videoFile(ref.id):imageFile(ref.id);
             if(!local.isFile()){
@@ -3624,7 +3872,7 @@ public final class MainActivity extends Activity {
         JSONObject options=recipe.getJSONObject("options"),configured=GenerationRecipe.configured(recipe),graph=recipe.getJSONObject("graph");
         if(options.has("memoryProfile")){getPreferences(0).edit().putString("memory_profile",MemoryProfiles.normalize(options.optString("memoryProfile"))).apply();buildMemorySettings();}
         List<String> references=GenerationRecipe.referenceIds(recipe);String address=recipe.getString("server");
-        String operation=recipe.optString("operation");int capacity=GenerationRecipe.edit(recipe)?3:operation.equals("video")?(options.optBoolean("firstLast")?2:1):ReferenceSupport.capacity(configured);
+        String operation=recipe.optString("operation");int capacity=GenerationRecipe.edit(recipe)?3:operation.equals("video")?VideoWorkflow.capacity(options.optBoolean("firstLast")):ReferenceSupport.capacity(configured);
         if(references.size()>capacity)throw new IllegalStateException(UiLanguage.t("O histórico antigo contém mais referências do que este editor suporta. Nenhuma referência será descartada silenciosamente."));
         boolean privateResult=item.nsfw||recipe.optBoolean("nsfw");for(String id:references){Generation ref=findGeneration(id);if(ref==null)throw new IllegalStateException(UiLanguage.t("Referência indisponível."));privateResult|=ref.nsfw;}
         if(privateResult&&!owlControlsUnlocked)throw new IllegalStateException(UiLanguage.t("Libere os controles na versão do app antes de reutilizar esta geração."));
@@ -3755,12 +4003,12 @@ public final class MainActivity extends Activity {
 
     private void confirmClearPrompter(){
         new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Limpar feed do Prompter?"))
-            .setMessage(UiLanguage.t("Apaga os testes sem like, inclusive ocultos e de sessões anteriores. Os testes salvos saem do Prompter e continuam no Feed, Galeria e Projetos. Seu prompt permanece. Tarefas já enviadas podem terminar no ComfyUI, mas não voltarão ao app."))
+            .setMessage(UiLanguage.t("Apaga os testes sem like, inclusive ocultos e de sessões anteriores. Os testes salvos saem do Prompter e continuam no Feed, Vault e Projetos. Seu prompt permanece. Tarefas já enviadas podem terminar no ComfyUI, mas não voltarão ao app."))
             .setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Limpar"),(d,w)->runStorageAction(java.util.Collections.emptySet(),false,true,false)).show();
     }
     private void confirmSanitize(){
         new FlowDialogs.Builder(this).setTitle(UiLanguage.t("Sanitize: zerar todas as gerações?"))
-            .setMessage(UiLanguage.t("Apaga todas as imagens, vídeos, testes, históricos e referências de geração deste app, inclusive itens ocultos e em andamento. Feed, Galeria e Prompter ficam vazios; projetos perdem suas gerações.\n\nWorkflows, personagens, estilos, locais, configurações e arquivos do ComfyUI permanecem. Tarefas do servidor não são canceladas e não voltarão ao app. Não é possível desfazer."))
+            .setMessage(UiLanguage.t("Apaga todas as imagens, vídeos, testes, históricos e referências de geração deste app, inclusive itens ocultos e em andamento. Feed, Vault e Prompter ficam vazios; projetos perdem suas gerações.\n\nWorkflows, personagens, estilos, locais, configurações e arquivos do ComfyUI permanecem. Tarefas do servidor não são canceladas e não voltarão ao app. Não é possível desfazer.")+"\n\n"+UiLanguage.t("Textos e suas versões também serão apagados."))
             .setNegativeButton(UiLanguage.t("Cancelar"),null).setPositiveButton(UiLanguage.t("Apagar todas"),(d,w)->runStorageAction(java.util.Collections.emptySet(),false,false,true)).show();
     }
     private void runStorageAction(java.util.Set<String> selected,boolean wholeSets,boolean clearTrials,boolean sanitize){
@@ -3787,7 +4035,7 @@ public final class MainActivity extends Activity {
             handler.removeCallbacks(persistDraft);
             generations.removeIf(item->ids.contains(item.id));restoredInputs.keySet().removeAll(ids);recipeCache.clear();
             if(sanitize||clearTrials){for(Generation item:generations)item.trialSession="";prompterSession=UUID.randomUUID().toString();getPreferences(0).edit().putString("prompter_session",prompterSession).commit();}
-            boolean metadata=saveFeed();try{saveRestoredInputs();}catch(Exception e){metadata=false;}
+            boolean metadata=saveFeed();if(sanitize&&textStudio!=null)metadata&=textStudio.clear();try{saveRestoredInputs();}catch(Exception e){metadata=false;}
             for(ProjectAlbum project:projects)if(sanitize||ids.contains(project.coverId))project.coverId="";
             metadata&=saveProjects();metadata&=clearGenerationPreferences(ids,sanitize);
             if(mainReferences!=null){mainReferences.ids.removeAll(ids);if(sanitize)mainReferences.ids.clear();mainReferences.save();}
@@ -3864,7 +4112,17 @@ public final class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){super.onRequestPermissionsResult(request,permissions,grants);if(referenceStudio!=null)referenceStudio.audio.permission(request,grants);}
     @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);syncFeedPlayback();}
-    @Override protected void onResume(){super.onResume();if(!vaultUiReady)return;appResumed=true;if(motionLight!=null)motionLight.start(getPreferences(0).getBoolean("motion_light",true));if(serverMonitor!=null)serverMonitor.resume();if(gallery!=null)gallery.setPlaybackEnabled(galleryAutoplay);cleanupExpiredTrials();if(versionViewer!=null)versionViewer.refresh();if(mainScroll!=null)mainScroll.post(()->syncFeedPlayback());}
+    @Override protected void onResume(){
+        super.onResume();
+        if(!vaultUiReady)return;
+        syncDesktopPairing();
+        appResumed=true;
+        if(desktopNetwork==null)desktopNetwork=new DesktopNetwork(this,handler,this::desktopNetworkChanged);
+        desktopNetwork.start();
+        if(motionLight!=null)motionLight.start(getPreferences(0).getBoolean("motion_light",true));
+        if(serverMonitor!=null)serverMonitor.resume();if(gallery!=null)gallery.setPlaybackEnabled(galleryAutoplay&&galleryPage.isShown());
+        cleanupExpiredTrials();if(versionViewer!=null)versionViewer.refresh();if(mainScroll!=null)mainScroll.post(()->syncFeedPlayback());
+    }
 
     @Override protected void onPause() {
         if(referenceStudio!=null)referenceStudio.audio.pause();
@@ -3873,7 +4131,11 @@ public final class MainActivity extends Activity {
         if(!vaultUiReady){super.onPause();return;}
         if(motionLight!=null)motionLight.stop();
         if(serverMonitor!=null)serverMonitor.pause();
-        appResumed=false;stopProgressSocket();if(gallery!=null)gallery.setPlaybackEnabled(false);syncFeedPlayback();
+        if(textStudio!=null)textStudio.pause();
+        appResumed=false;
+        if(desktopNetwork!=null)desktopNetwork.stop();
+        stopConnectionChecks();
+        if(gallery!=null)gallery.setPlaybackEnabled(false);syncFeedPlayback();
         handler.removeCallbacks(persistDraft);
         saveDraft();
         hideGalleryReveal();
@@ -3959,6 +4221,7 @@ public final class MainActivity extends Activity {
     }
 
     private void submitVideoEdit(VersionViewer owner){
+        if(!requireColabPack("Editar clipes","minimax_h3_video_edit_api"))return;
         Generation source=findGeneration(owner.currentId);
         if(source==null||!owner.editingVideo()||owner.videoSubmitting||editUploads.contains(source.id))return;
         String draft=owner.instruction.getText().toString().trim();
@@ -4010,6 +4273,7 @@ public final class MainActivity extends Activity {
 
     private void videoError(VersionViewer owner,String message){if(owner==null)result.setText(message);else owner.status.setText(message);}
     private void submitVideo(VersionViewer owner){
+        if(!requireColabPack("Criar, animar e estender vídeo","minimax_h3_i2v_api","minimax_h3_turbo_api"))return;
         if(owner==null?videoSubmitting:owner.videoSubmitting)return;
         EditText input=owner==null?dockPrompt:owner.instruction;String draft=input.getText().toString().trim();
         if(draft.isEmpty()){input.setError(UiLanguage.t("Descreva seu vídeo."));return;}
@@ -4032,11 +4296,20 @@ public final class MainActivity extends Activity {
         hideKeyboard(input);videoError(owner,UiLanguage.t("Enviando vídeo…"));updateGenerationStatus();
         worker.execute(()->{int accepted=0;
             try{
+                if(VideoWorkflow.usesReferenceModel(refs.size(),firstLast,ReferenceBindings.hasVisual(presets,address))){
+                    VideoWorkflow.useReferenceModel(template,bundledWorkflow("minimax_h3_video_edit_api.json"),turbo);
+                    String unavailable=MemoryProfiles.unavailable(template,recipe.getJSONObject("options").getString("memoryProfile"));
+                    if(!unavailable.isEmpty())throw new IllegalArgumentException(unavailable);
+                }
                 List<String> uploads=new ArrayList<>();for(Generation ref:refs)uploads.add(uploadEditInput(address,imageFile(ref.id)));
                 VideoWorkflow.prepare(template,uploads,firstLast,expanded,ratio,megapixels,width,height,seconds,new java.util.Random().nextLong());
-                prepareTaggedVideo(template,presets,!uploads.isEmpty(),turbo,address);
                 if(!loras.isEmpty())applySelectedLoras(template,loras,address);
                 applyReferenceAssets(template,presets,address,Collections.emptyList(),refs);
+                if(ReferenceBindings.ref2va(template)&&!presets.isEmpty()){
+                    JSONObject inputs=template.getJSONObject("8").getJSONObject("inputs");
+                    int pictures=0;while(inputs.has("ref_images.ref_image_"+pictures))pictures++;
+                    inputs.put("prompt",VideoWorkflow.referencePrompt(expanded,pictures));
+                }
                 GenerationRecipe.preserveOutput(template,recipe);AdvancedGeneration.apply(template,new JSONObject(advanced));prepareAgent(template,recipe,address);
                 for(int i=0;i<count;i++){
                     JSONObject graph=new JSONObject(template.toString());GenerationOptions.varySeed(graph,i);String id=requestJson("POST",address+"/prompt",new JSONObject().put("prompt",graph).put("client_id",UUID.randomUUID().toString())).optString("prompt_id");
@@ -4062,6 +4335,7 @@ public final class MainActivity extends Activity {
 
     private void submitVariation(Generation source, String instruction, boolean makePrivate, boolean animate, int frames, VersionViewer owner) {
         if(animate){submitVideo(owner);return;}
+        if(!requireColabPack("Editar e ampliar fotos","klein_edit_api","snofs_klein_edit_api"))return;
         if (editUploads.contains(source.id)) return;
         if (instruction.isEmpty()) { owner.instruction.setError(UiLanguage.t("Descreva a mudança.")); return; }
         if (!connected || baseUrl == null || !baseUrl.equals(serverInput.getText().toString().trim().replaceAll("/+$", ""))) {
@@ -4195,6 +4469,12 @@ public final class MainActivity extends Activity {
         @Override protected void onDraw(android.graphics.Canvas canvas) {
             android.graphics.drawable.Drawable drawable = getDrawable();
             if (drawable == null) { super.onDraw(canvas); return; }
+            Bitmap bitmap = null;
+            if (drawable instanceof android.graphics.drawable.BitmapDrawable) {
+                // ImageView can retain an empty BitmapDrawable while a video poster loads.
+                bitmap = ((android.graphics.drawable.BitmapDrawable) drawable).getBitmap();
+                if (bitmap == null) return;
+            }
             boolean animate=false;
             if(drawable instanceof GenerationArtwork){
                 GenerationArtwork artwork=(GenerationArtwork)drawable;getImageMatrix().getValues(transform);artwork.setUiScale(getResources().getDisplayMetrics().density/Math.max(.001f,Math.abs(transform[0])));
@@ -4208,7 +4488,7 @@ public final class MainActivity extends Activity {
             if (!bounds.intersect(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), getHeight() - getPaddingBottom())) return;
             clip.reset(); clip.addRoundRect(bounds, dp(24), dp(24), android.graphics.Path.Direction.CW);
             int saved = canvas.save(); canvas.clipPath(clip);
-            if(drawable instanceof android.graphics.drawable.BitmapDrawable&&((android.graphics.drawable.BitmapDrawable)drawable).getBitmap().hasAlpha())OutpaintSheet.checker(canvas,bounds,dp(12),checkerPaint);
+            if (bitmap != null && bitmap.hasAlpha()) OutpaintSheet.checker(canvas,bounds,dp(12),checkerPaint);
             super.onDraw(canvas); canvas.restoreToCount(saved);
             if(drawable instanceof GenerationArtwork&&isShown()&&hasWindowFocus()&&getWindowVisibility()==View.VISIBLE)postInvalidateDelayed(animate?33:1000);
         }
@@ -4494,7 +4774,14 @@ public final class MainActivity extends Activity {
                 android.text.StaticLayout detail=android.text.StaticLayout.Builder.obtain(message,0,message.length(),body,width-(int)(128*scale)).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setIncludePad(false).setMaxLines(8).setEllipsize(android.text.TextUtils.TruncateAt.END).build();
                 canvas.save();canvas.translate(64*scale,128*scale);detail.draw(canvas);canvas.restore();return bitmap;
             }
-            return covered(item)?coverBitmap(item):"done".equals(item.state)?"video".equals(item.mediaKind)?videoPreview(item):viewerBitmap(imageFile(item.id)):null;
+            if (covered(item)) return coverBitmap(item);
+            if (!"done".equals(item.state)) return null;
+            if ("video".equals(item.mediaKind)) return videoPreview(item);
+            return imagePreview(item);
+        }
+        Bitmap imagePreview(Generation item) {
+            Bitmap original = viewerBitmap(imageFile(item.id));
+            return original != null ? original : galleryThumbnail(thumbFile(item.id));
         }
         Bitmap videoPreview(Generation item){return videoPreviews.get(videoFile(item.id),()->{
             Generation fresh=findGeneration(item.id);
@@ -4610,7 +4897,7 @@ public final class MainActivity extends Activity {
             dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
             revealed = true;
             if ("video".equals(item.mediaKind)) playVideo();
-            else image.setImageBitmap(viewerBitmap(imageFile(item.id)));
+            else image.setImageBitmap(imagePreview(item));
         }
 
         void playVideo() {
@@ -4666,12 +4953,11 @@ public final class MainActivity extends Activity {
             int code = connection.getResponseCode();
             if(code>=300&&code<400)throw new IOException(UiLanguage.t("Redirecionamento do servidor recusado."));
             InputStream input = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
-            byte[] content = read(input, limit);
             if (code >= 400) {
-                String message = new String(content, StandardCharsets.UTF_8);
-                throw new IllegalStateException(UiLanguage.t("HTTP ") + code + ": " + message.substring(0, Math.min(message.length(), 500)));
+                String message = input == null ? "" : new String(read(input, limit), StandardCharsets.UTF_8);
+                throw new ServerResponseError(code,UiLanguage.t("HTTP ") + code + ": " + message.substring(0, Math.min(message.length(), 500)));
             }
-            return content;
+            return read(input, limit);
         } finally { connection.disconnect(); }
     }
 
@@ -4688,15 +4974,18 @@ public final class MainActivity extends Activity {
         }
     }
 
-    @Override protected void onSaveInstanceState(Bundle state){if(!vaultUiReady){super.onSaveInstanceState(state);return;}saveDraft();if(versionViewer!=null)versionViewer.saveEditDraft();if(helpCenter!=null)helpCenter.save(state);state.putInt("selectedTab",selectedTab);state.putInt("fragmentReturnTab",fragmentReturnTab);state.putString("activeProjectId",activeProjectId);super.onSaveInstanceState(state);}
+    @Override public void onBackPressed(){if(textStudio!=null&&textStudio.visible&&textStudio.back())return;super.onBackPressed();}
+    @Override protected void onSaveInstanceState(Bundle state){if(!vaultUiReady){super.onSaveInstanceState(state);return;}saveDraft();if(textStudio!=null)textStudio.pause();if(versionViewer!=null)versionViewer.saveEditDraft();if(helpCenter!=null)helpCenter.save(state);if(selectedTab==5&&textStudio!=null)textStudio.saveRoute(state);state.putBoolean("fromVault",textStudio!=null&&textStudio.returnToVault!=null);state.putInt("selectedTab",selectedTab);state.putInt("fragmentReturnTab",fragmentReturnTab);state.putString("activeProjectId",activeProjectId);super.onSaveInstanceState(state);}
 
     @Override protected void onDestroy() {
         if(referenceStudio!=null)referenceStudio.audio.close();
         if(lipsyncSheet!=null)lipsyncSheet.dialog.dismiss();pickingLipsync=null;
         if(helpCenter!=null)helpCenter.dispose();
+        if(textStudio!=null)textStudio.close();
         if(motionLight!=null)motionLight.stop();
         if(serverMonitor!=null)serverMonitor.close();
-        polling = false;
+        if(desktopNetwork!=null)desktopNetwork.stop();
+        stopConnectionChecks();
         stopProgressSocket();stopFeedPlayback();
         if(PrompterCleanupService.activity.get()==this)PrompterCleanupService.activity.clear();
         handler.removeCallbacksAndMessages(null);

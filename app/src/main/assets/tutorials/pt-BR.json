@@ -60,7 +60,7 @@
       "summary": "Prompt, workflow, proporção e lotes.",
       "steps": [
         "Toque na pílula compacta para escrever. No seletor Imagem/Vídeo, escolha workflow, proporção, resolução e quantidade de resultados, quando disponíveis.",
-        "Em + › Imagens, importe até três imagens. Elas entram na Galeria e como referências quando o workflow suporta. Biblioteca usa imagens já salvas.",
+        "Em + › Imagens, importe até três imagens. Elas entram no Vault e como referências quando o workflow suporta. Biblioteca usa imagens já salvas.",
         "Toque na seta para gerar. A fila e o progresso aparecem no app; o tempo depende do PC, do modelo e das configurações. Confira a fila em Ajustes › Conexão."
       ],
       "id": "create",
@@ -138,19 +138,19 @@
       "summary": "Teste, refine e salve apenas o que gostar.",
       "steps": [
         "Abra Prompter no menu superior. O prompt permanece após gerar para você continuar refinando.",
-        "Dê dois toques na mídia ou use o coração para salvar no acervo. Ela passa a aparecer no Feed e na Galeria.",
+        "Dê dois toques na mídia ou use o coração para salvar no acervo. Ela passa a aparecer no Feed e no Vault.",
         "Gerações sem like expiram do app após 24 horas. Limpar o Prompter remove os testes temporários; os arquivos do ComfyUI permanecem."
       ],
       "id": "prompter",
       "icon": "flask"
     },
     {
-      "title": "Galeria, Feed e Projetos",
+      "title": "Vault, Feed e Projetos",
       "summary": "Encontre e organize suas criações.",
       "steps": [
-        "O menu superior troca entre Feed, Galeria, Prompter, Projetos e Fragmentos. A Galeria é o acervo; o Feed apresenta suas publicações.",
+        "O Vault reúne imagens, vídeos e textos em uma grade. Toque em um card para abrir aquela geração.",
         "Crie um projeto, escolha uma capa e adicione mídias pelo menu delas. Renomeie os projetos conforme seu trabalho.",
-        "Apagar pela Galeria remove a mídia de todas as áreas do app. Use seleção múltipla para apagar várias. Revise a confirmação antes de excluir."
+        "Apagar pelo Vault remove a mídia de todas as áreas do app. Use seleção múltipla para apagar várias. Revise a confirmação antes de excluir."
       ],
       "id": "library",
       "icon": "grid"

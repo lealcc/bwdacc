@@ -5,14 +5,14 @@
 **Your ComfyUI studio, designed for your phone.**
 
 bwdacc is a native Android app for creating, editing and organizing images and
-videos with ComfyUI running on your Windows or Linux PC. A compact prompt composer,
+videos with ComfyUI running on your Windows or Linux PC or in Google Colab. A compact prompt composer,
 touch-first controls and swipeable versions keep the creative work on the phone;
-your computer runs the models.
+the selected machine runs the models.
 
-**Development preview:** Android 0.11.7-dev / Desktop 0.8.0. This is working
+**Development preview:** Android 0.20.0-dev / Desktop 0.8.0. This is working
 prototype source, not a production or independently security-audited release.
 
-[Download the Android APK (Android 8+)](https://github.com/lealcc/bwdacc/releases/download/linux-v0.8.0-1/bwdacc-android-0.11.7-dev.apk) ·
+[Download the Android APK (Android 8+)](https://github.com/lealcc/bwdacc/releases/download/android-v0.20.0-dev/bwdacc-dev.apk) ·
 [Watch the 107-second demo](https://lealcc.github.io/bwdacc/) Â·
 [Build and connect](docs/SETUP.md) Â· [Workflow catalog](WORKFLOWS.md) Â·
 [License](LICENSE)
@@ -50,7 +50,13 @@ The overview shows the ComfyUI engine, GPU and studio folder. Use the top tabs t
 
 ![bwdacc Desktop overview using demo data](docs/assets/desktop-overview.png)
 
-## Run it
+## Google Colab
+
+[Open the single-cell notebook](https://colab.research.google.com/github/lealcc/bwdacc/blob/main/desktop/colab/bwdacc.ipynb) · [Guia em português](docs/COLAB.md) · [Parear com sua própria conta](docs/COLAB-CONTA-PROPRIA.md)
+
+Run MOSS in your own browser and import the downloaded PNG into Vault. For automatic delivery, the personal setup assistant builds a separate Android app and notebook for your own Google project. The public APK uses the preview project's Google test audience. Choose one of 13 packs per session. See the guide for GPU, storage, Colab usage and testing limits.
+
+## Run it on your computer
 
 You need an Android 8+ device and a compatible ComfyUI setup. For Linux, [download the Debian package and connect your existing ComfyUI](desktop/linux/README.md). For Windows x64, follow the steps below.
 The managed installer currently targets NVIDIA GPUs with at least 8 GB VRAM,

@@ -4,6 +4,7 @@
     <string name="ui_10201" formatted="false">"App"</string>
     <string name="ui_103232" formatted="false">" min"</string>
     <string name="ui_104380c8" formatted="false">". Desliza verticalmente entre versiones y horizontalmente entre conjuntos."</string>
+    <string name="ui_10b3ad89" formatted="false">"El modelo no concluyó. Texto guardado; revisa la memoria y el servidor."</string>
     <string name="ui_10d65dc3" formatted="false">"Nombre del bloque"</string>
     <string name="ui_11034090" formatted="false">"Vincular con tu computadora"</string>
     <string name="ui_1129e7d3" formatted="false">"Mostrar imagen para seleccionar"</string>
@@ -12,6 +13,7 @@
     <string name="ui_11b2f35a" formatted="false">"+ Nuevo objeto"</string>
     <string name="ui_120fe0c3" formatted="false">"Historial demasiado grande"</string>
     <string name="ui_123d06d3" formatted="false">"Navegar · "</string>
+    <string name="ui_124ffde5" formatted="false">"¿Qué quieres escribir?"</string>
     <string name="ui_12e83395" formatted="false">"La identidad de Desktop cambió; vuelve a vincular"</string>
     <string name="ui_131dc64d" formatted="false">"Redirección de medios rechazada."</string>
     <string name="ui_131ea24f" formatted="false">"No se pudo guardar la miniatura."</string>
@@ -42,12 +44,14 @@
     <string name="ui_17cb5f75" formatted="false">"%.1f MB · %d archivos"</string>
     <string name="ui_17d7f588" formatted="false">"Nombre del audio"</string>
     <string name="ui_1834bc3a" formatted="false">"Comprobar resultado"</string>
+    <string name="ui_1843b5d9" formatted="false">"Frases cortas y lenguaje directo"</string>
     <string name="ui_1879a3f4" formatted="false">"El workflow cambió. Revisa los LoRAs."</string>
     <string name="ui_18a3f3fb" formatted="false">"Archivo demasiado grande."</string>
     <string name="ui_18bf2ad5" formatted="false">"LoRA restringido en nodo sin control de peso: "</string>
     <string name="ui_191087ef" formatted="false">"Las imágenes cambiaron. Genera otro RefMod."</string>
     <string name="ui_193d45b4" formatted="false">"LoRAs · añadir"</string>
     <string name="ui_196a677" formatted="false">"+ Nuevo estilo"</string>
+    <string name="ui_19783e72" formatted="false">"Nuevo guion"</string>
     <string name="ui_198d29ff" formatted="false">"Credencial no válida. Vuelve a vincular."</string>
     <string name="ui_19ba7da7" formatted="false">"Sin pista de vídeo"</string>
     <string name="ui_19be0014" formatted="false">"Usa solo la dirección base: http://IP:puerto"</string>
@@ -58,13 +62,19 @@
     <string name="ui_1a401a79" formatted="false">"El archivo no contiene audio válido."</string>
     <string name="ui_1a446db4" formatted="false">"+ Nuevo personaje"</string>
     <string name="ui_1a5ec477" formatted="false">"Dirección remota no válida. Genera otro código QR en Desktop."</string>
+    <string name="ui_1b0ea6b8" formatted="false">"Límite de respuesta alcanzado. Se ha conservado el fragmento."</string>
     <string name="ui_1b3caf5f" formatted="false">"Activar LoRA "</string>
+    <string name="ui_1b4412bf" formatted="false">"Borrador"</string>
     <string name="ui_1b72a1fe" formatted="false">"Esta es la imagen base de la edición."</string>
+    <string name="ui_1b74d6a5" formatted="false">"Nuevo capítulo"</string>
     <string name="ui_1b78622c" formatted="false">"No se encontró la composición de este workflow."</string>
     <string name="ui_1b9411d7" formatted="false">"Falta la referencia base de esta edición."</string>
     <string name="ui_1bd9eacc" formatted="false">"Usa tu propia cuenta de Tailscale en el PC y el móvil."</string>
+    <string name="ui_1c043115" formatted="false">"Referencias para el texto"</string>
     <string name="ui_1c43cb2e" formatted="false">"Dirección de vinculación no válida."</string>
     <string name="ui_1c717bfa" formatted="false">"Servidor y conexión"</string>
+    <string name="ui_1ce97541" formatted="false">"Conexión privada · Tailscale"</string>
+    <string name="ui_1d25917f" formatted="false">"Aceptar"</string>
     <string name="ui_1d7c51c" formatted="false">"La extensión requiere al menos 1 segundo de vídeo."</string>
     <string name="ui_1dca102e" formatted="false">"Peso de LoRA no válido en "</string>
     <string name="ui_1e27143e" formatted="false">"Generación restaurada. Revisa y continúa donde lo dejaste."</string>
@@ -73,16 +83,21 @@
     <string name="ui_1e53d4e7" formatted="false">"Tu ordenador. Tu espacio."</string>
     <string name="ui_1f030d8" formatted="false">"Archivo modificado durante la migración. Conservado."</string>
     <string name="ui_1f0d7ea" formatted="false">" a "</string>
+    <string name="ui_1f40edd9" formatted="false">"Reserva para la respuesta"</string>
+    <string name="ui_1f47dcdd" formatted="false">"Modelo de texto"</string>
     <string name="ui_1f5bea" formatted="false">"Hasta "</string>
     <string name="ui_1f6142e" formatted="false">" min "</string>
     <string name="ui_1f77ca0a" formatted="false">"Error al actualizar · pulsa actualizar para reintentar"</string>
     <string name="ui_1f953257" formatted="false">"Nombre del objeto"</string>
+    <string name="ui_1f95919a" formatted="false">"Tiempo de generación agotado. Se ha conservado el fragmento recibido."</string>
     <string name="ui_1f9b50" formatted="false">"CLIP"</string>
     <string name="ui_1f9cf650" formatted="false">"Peso de "</string>
     <string name="ui_1fafd5" formatted="false">"Caja "</string>
     <string name="ui_1feeef" formatted="false">"Portada"</string>
+    <string name="ui_1ffdb5" formatted="false">"Escena"</string>
     <string name="ui_200c24ff" formatted="false">"En workflows con referencias visuales."</string>
     <string name="ui_205b4a1e" formatted="false">"El vídeo no tiene fotogramas legibles."</string>
+    <string name="ui_208235e" formatted="false">"Aún no hay textos generados."</string>
     <string name="ui_2117ca" formatted="false">"Error"</string>
     <string name="ui_2159be" formatted="false">"Feed"</string>
     <string name="ui_216998" formatted="false">"Cola"</string>
@@ -91,6 +106,7 @@
     <string name="ui_218c25" formatted="false">"Modo imagen"</string>
     <string name="ui_21f1375" formatted="false">"%.1fs"</string>
     <string name="ui_21f354b8" formatted="false">"Recorta el vídeo: arrastra el extremo izquierdo o derecho"</string>
+    <string name="ui_22992c52" formatted="false">"Escenas, acciones y diálogos."</string>
     <string name="ui_22bc30f2" formatted="false">" envíos confirmados. Se conservaron los elementos enviados.\n\n"</string>
     <string name="ui_22e625be" formatted="false">"Fuera de casa con Tailscale"</string>
     <string name="ui_22f45436" formatted="false">"No se pudo abrir Klein."</string>
@@ -98,6 +114,7 @@
     <string name="ui_2309636" formatted="false">"Ruta de audio de fragmento no válida"</string>
     <string name="ui_238d61d5" formatted="false">"Nombre del proyecto"</string>
     <string name="ui_2398fc28" formatted="false">"No se pudieron guardar los lugares."</string>
+    <string name="ui_23d09c8" formatted="false">"La petición y la memoria fija exceden el contexto. Reduce estos campos o elige 16k."</string>
     <string name="ui_2425413c" formatted="false">"Insertar "</string>
     <string name="ui_244e0960" formatted="false">"Detener grabación"</string>
     <string name="ui_2451f5b" formatted="false">"Eliminar conjunto de toda la app…"</string>
@@ -109,6 +126,7 @@
     <string name="ui_25bcfb95" formatted="false">"Máscara no válida"</string>
     <string name="ui_25e731" formatted="false">"Peso"</string>
     <string name="ui_25e9b4ca" formatted="false">"Tu descripción"</string>
+    <string name="ui_25ee6dda" formatted="false">"Escribe una petición para empezar."</string>
     <string name="ui_260cb1" formatted="false">"Pose"</string>
     <string name="ui_2656d537" formatted="false">"Empareja con el nuevo QR"</string>
     <string name="ui_26a00c53" formatted="false">"Tipo de control desconocido"</string>
@@ -120,13 +138,16 @@
     <string name="ui_27d51682" formatted="false">"Sustituye el habla y crea una versión del vídeo. El audio debe caber en el clip."</string>
     <string name="ui_27dcd6e4" formatted="false">"Preparando el fragmento para extender…"</string>
     <string name="ui_27e5d379" formatted="false">"No se pudieron abrir los modelos de edición: "</string>
+    <string name="ui_2815d441" formatted="false">"Cargando modelos…"</string>
     <string name="ui_281ee551" formatted="false">"Toca el objeto. Usa − para quitar áreas de la selección."</string>
     <string name="ui_282448ca" formatted="false">"Enlace rechazado en la migración"</string>
     <string name="ui_284b34df" formatted="false">"Reconectando"</string>
     <string name="ui_284b407e" formatted="false">"MiniMax H3"</string>
     <string name="ui_284ddf11" formatted="false">"Cerrar selección de proyecto"</string>
     <string name="ui_28799023" formatted="false">"personaje"</string>
+    <string name="ui_288050a8" formatted="false">"Actualizar resumen"</string>
     <string name="ui_28a4627b" formatted="false">"Enviando vídeo…"</string>
+    <string name="ui_28b17c12" formatted="false">"Elige el capítulo y el pasaje que quieres editar."</string>
     <string name="ui_28db98d6" formatted="false">"Perfil de 24 GB: reduce picos de atención y divide la decodificación. Empieza con imágenes de 1–2 MP o vídeo de 0,66 MP."</string>
     <string name="ui_28e24e7c" formatted="false">"Cerrar ajustes avanzados"</string>
     <string name="ui_28f1820b" formatted="false">"Cerrar "</string>
@@ -137,6 +158,7 @@
     <string name="ui_29aba7ca" formatted="false">"Las imágenes, videos, miniaturas, prompts y referencias se cifran en el almacenamiento de la app.\n\nCrea una copia de seguridad y guarda tu código por separado antes de cambiar de dispositivo. Sin una copia válida y tu código, perder la clave impedirá el acceso a tu colección.\n\nLos archivos de tu computadora o servidor no se eliminan mediante esta bóveda."</string>
     <string name="ui_29fd821b" formatted="false">"Ajustes"</string>
     <string name="ui_2a2bd777" formatted="false">"Archivos en uso. Inténtalo de nuevo tras completar la operación."</string>
+    <string name="ui_2a622a92" formatted="false">"Buscar modelo"</string>
     <string name="ui_2a90767e" formatted="false">"Buscar LoRA o modelo"</string>
     <string name="ui_2aa50ca5" formatted="false">"Segmentación"</string>
     <string name="ui_2aba94e2" formatted="false">"Combina descripción, imágenes y LoRAs. Usa la etiqueta en el prompt para incluir esta referencia."</string>
@@ -145,13 +167,18 @@
     <string name="ui_2b2b13cf" formatted="false">"Expandir imagen"</string>
     <string name="ui_2b541ac3" formatted="false">"Clave no disponible."</string>
     <string name="ui_2c4a0e0e" formatted="false">"Vista previa del lienzo ampliado"</string>
+    <string name="ui_2cbed803" formatted="false">"Memoria y fragmentos"</string>
+    <string name="ui_2d2f478e" formatted="false">"Reescribir"</string>
+    <string name="ui_2d8f4a82" formatted="false">"La escena ha cambiado. Genera una revisión a partir de la versión actual."</string>
     <string name="ui_2d932a49" formatted="false">"Siguiendo la generación"</string>
     <string name="ui_2e347d29" formatted="false">"Bóveda no disponible"</string>
     <string name="ui_2f146069" formatted="false">"Añadir mapa"</string>
     <string name="ui_2f4c398c" formatted="false">"LoRAs · seleccionar y ajustar"</string>
+    <string name="ui_2f6ace47" formatted="false">"Contexto de apoyo"</string>
     <string name="ui_2f847109" formatted="false">"recuadros editables"</string>
     <string name="ui_2f890666" formatted="false">"No se pudo preparar la copia de seguridad."</string>
     <string name="ui_2f8f2c9f" formatted="false">"BiRefNet · PNG transparente. Crea una versión y conserva el original."</string>
+    <string name="ui_2fcbb0c" formatted="false">"UnloadAllModels"</string>
     <string name="ui_3032e899" formatted="false">"Nombre de la composición"</string>
     <string name="ui_3045a22e" formatted="false">"Eliminar ("</string>
     <string name="ui_307baf47" formatted="false">"Portadas discretas"</string>
@@ -160,7 +187,10 @@
     <string name="ui_30db6078" formatted="false">"Kijai compacto"</string>
     <string name="ui_30f93206" formatted="false">"No se pudo reproducir el audio."</string>
     <string name="ui_30fe2d1e" formatted="false">"Cambiar dirección"</string>
+    <string name="ui_316b194d" formatted="false">"Servicio de escritura ocupado. Espera e inténtalo de nuevo."</string>
+    <string name="ui_3173d638" formatted="false">"El historial está lleno. Elimina textos antiguos para continuar."</string>
     <string name="ui_319f0492" formatted="false">"Composiciones"</string>
+    <string name="ui_321314ca" formatted="false">"Ver sugerencia"</string>
     <string name="ui_327087c" formatted="false">"Enviar edición de vídeo"</string>
     <string name="ui_327b3fc4" formatted="false">"Amplía al menos un borde."</string>
     <string name="ui_3316a9fb" formatted="false">"No se pudo extender el vídeo: "</string>
@@ -168,14 +198,18 @@
     <string name="ui_331f4b26" formatted="false">"\n\nRevisa la cola antes de reenviar para evitar duplicados."</string>
     <string name="ui_332923e0" formatted="false">" GB: este paquete incluye Ideogram FP8 para 24 GB o más; la opción GGUF más pequeña aún requiere integración y validación."</string>
     <string name="ui_3362932d" formatted="false">"Experimental · refiner Kijai + Turbo, sin LMS Sharp. Tamaño del lado mayor. Puede alterar rostros y detalles."</string>
+    <string name="ui_33964682" formatted="false">"Ver solicitud"</string>
     <string name="ui_33b6f648" formatted="false">"Aplicar"</string>
+    <string name="ui_3415d928" formatted="false">"Prioriza generaciones SFW de Vault en la proporción original. Las portadas preconfiguradas son de reserva. El búho en la pantalla de inicio controla el modo privado."</string>
     <string name="ui_3452483a" formatted="false">"Preparando audio…"</string>
     <string name="ui_348b34" formatted="false">"play"</string>
     <string name="ui_348d9a" formatted="false">"plus"</string>
     <string name="ui_34942a79" formatted="false">"Para extender, usa el clip como referencia visual. Desactiva imágenes y RefMods en las etiquetas usadas; texto y LoRAs siguen disponibles."</string>
     <string name="ui_34c61663" formatted="false">"El audio supera los 50 MB."</string>
     <string name="ui_352711ec" formatted="false">"Relación de aspecto no válida"</string>
+    <string name="ui_355bc046" formatted="false">"Escritorio guardado · sin conexión"</string>
     <string name="ui_358e5810" formatted="false">"Ideogram 4"</string>
+    <string name="ui_35a096d9" formatted="false">"Se eliminó una referencia original de Vault. No se restaurará automáticamente."</string>
     <string name="ui_35b052ea" formatted="false">" portadas añadidas."</string>
     <string name="ui_35bcbce8" formatted="false">"Imagen de referencia"</string>
     <string name="ui_35c0aea2" formatted="false">"Conecta al servidor en Ajustes."</string>
@@ -183,17 +217,20 @@
     <string name="ui_36439c12" formatted="false">"Este workflow no admite esta cantidad de referencias."</string>
     <string name="ui_368b75fd" formatted="false">"Una referencia original fue eliminada y no se puede recuperar."</string>
     <string name="ui_36eb8c86" formatted="false">"Proporción de las cajas no disponible."</string>
+    <string name="ui_372a149" formatted="false">"Aún no hay textos guardados."</string>
     <string name="ui_37457854" formatted="false">"Fragmentos"</string>
     <string name="ui_37bd0eee" formatted="false">"4x-UltraSharp · conserva la proporción. Crea una versión en el mismo conjunto."</string>
     <string name="ui_37ea1f25" formatted="false">"Este workflow antiguo no tiene una configuración reutilizable guardada. Las nuevas generaciones guardan todos los ajustes localmente."</string>
     <string name="ui_38a7eeb0" formatted="false">"Falta la clave de la bóveda. Archivos conservados."</string>
     <string name="ui_3933b566" formatted="false">"Personalizar portadas"</string>
     <string name="ui_39556a9e" formatted="false">"Añadir o reemplazar audio"</string>
+    <string name="ui_395a4c5c" formatted="false">"Descartar borrador"</string>
     <string name="ui_39b457b7" formatted="false">"Olvidar vinculación"</string>
     <string name="ui_39d816c0" formatted="false">"RefMod no disponible en el servidor: "</string>
     <string name="ui_39e3c692" formatted="false">"Reutilizar el prompt de esta generación"</string>
     <string name="ui_3a31a8aa" formatted="false">"Enlace rechazado."</string>
     <string name="ui_3aaabf2" formatted="false">"Vincular con Desktop"</string>
+    <string name="ui_3ad79f38" formatted="false">"Formato"</string>
     <string name="ui_3ad98637" formatted="false">"Pausar vídeo"</string>
     <string name="ui_3b6f83f6" formatted="false">"Vídeo enviado; no se pudo guardar el historial local."</string>
     <string name="ui_3b7e856c" formatted="false">"Preparando audio"</string>
@@ -202,6 +239,7 @@
     <string name="ui_3c2619c1" formatted="false">"Falta el preprocesador en ComfyUI. Importa un mapa o instala: "</string>
     <string name="ui_3c2903b" formatted="false">"Arriba"</string>
     <string name="ui_3c339ab4" formatted="false">"No se pudo editar el vídeo: "</string>
+    <string name="ui_3c5b4f37" formatted="false">"Probar otra versión"</string>
     <string name="ui_3c757ea4" formatted="false">"La portada es la primera referencia. Las demás imágenes ocupan los espacios restantes del workflow."</string>
     <string name="ui_3c9c9971" formatted="false">"Avanzar 10 segundos"</string>
     <string name="ui_3ccb271c" formatted="false">"El conjunto cambió y aún tiene generaciones en curso. No se eliminó nada."</string>
@@ -213,26 +251,35 @@
     <string name="ui_3d5ee2a9" formatted="false">"Aumentar resolución del vídeo"</string>
     <string name="ui_3d852a7" formatted="false">"Abrir compositor"</string>
     <string name="ui_3dde97b" formatted="false">"Canny"</string>
+    <string name="ui_3e7109b" formatted="false">"Corto"</string>
+    <string name="ui_3e7b7433" formatted="false">"Los textos y sus versiones también se eliminarán."</string>
     <string name="ui_3e8c0485" formatted="false">"Ajustes recuperados del servidor. El lote antiguo no se guardaba; se usa x1."</string>
     <string name="ui_3eab40f8" formatted="false">"Deseleccionar "</string>
     <string name="ui_3ecae2d5" formatted="false">"Escribe un nombre."</string>
     <string name="ui_3eddaa3" formatted="false">"Profundidad"</string>
     <string name="ui_3f5c80b2" formatted="false">"Cancelar composición"</string>
     <string name="ui_3f739b6b" formatted="false">"Preparando tu generación…"</string>
+    <string name="ui_3fbee148" formatted="false">"Resumen y memoria"</string>
     <string name="ui_3fe3f43a" formatted="false">"Guarda voces y sonidos para sincronizar labios. Hasta 30 segundos por fragmento."</string>
     <string name="ui_4049ac38" formatted="false">"No se pudieron abrir los workflows: "</string>
     <string name="ui_40730f68" formatted="false">"Guardar fragmento"</string>
     <string name="ui_40da3c1a" formatted="false">"Cancelando de forma segura…"</string>
+    <string name="ui_411324e9" formatted="false">"Nueva escena"</string>
     <string name="ui_411ce0ba" formatted="false">"¿Eliminar fragmento?"</string>
     <string name="ui_4124eb03" formatted="false">"Ajustes técnicos"</string>
     <string name="ui_416c4c27" formatted="false">"● Conectado"</string>
     <string name="ui_4182665" formatted="false">"Generar"</string>
+    <string name="ui_418c754d" formatted="false">"No se pudo leer el historial de textos."</string>
     <string name="ui_41c35191" formatted="false">"%.1f s"</string>
     <string name="ui_41c3c5f0" formatted="false">"%.2f s"</string>
     <string name="ui_41d13835" formatted="false">"Renombrar LoRA"</string>
     <string name="ui_41e1098" formatted="false">"HTTP "</string>
+    <string name="ui_41e5437d" formatted="false">"Manuscrito"</string>
+    <string name="ui_4200d3af" formatted="false">"Escenas omitidas"</string>
     <string name="ui_4204e78" formatted="false">"Copia"</string>
+    <string name="ui_421f6f51" formatted="false">"Voz, punto de vista y tiempo verbal"</string>
     <string name="ui_4236f43c" formatted="false">"Elige un workflow en el compositor."</string>
+    <string name="ui_423c51c3" formatted="false">"ComfyUI no pudo terminar. Revisa los modelos y la memoria del servidor y reintenta."</string>
     <string name="ui_42935d60" formatted="false">"Completada"</string>
     <string name="ui_42d08736" formatted="false">"Selecciona un fragmento de 1 a 120 segundos."</string>
     <string name="ui_432797a1" formatted="false">"LoRAs no disponibles"</string>
@@ -240,20 +287,25 @@
     <string name="ui_43750c92" formatted="false">"Luz, colores, técnica, ambiente…"</string>
     <string name="ui_4457ad7b" formatted="false">"Ruta fuera de la bóveda"</string>
     <string name="ui_44f40221" formatted="false">"Sin acceso a la cámara. Pega el código para continuar."</string>
+    <string name="ui_452c648d" formatted="false">"Creatividad"</string>
     <string name="ui_453" formatted="false">" s"</string>
     <string name="ui_4554639" formatted="false">"Entendido"</string>
     <string name="ui_455f8e85" formatted="false">"Descripción de la referencia"</string>
     <string name="ui_4566e5e9" formatted="false">"Referencia "</string>
     <string name="ui_4566e63c" formatted="false">"Referencias"</string>
+    <string name="ui_45afe37" formatted="false">"Entrada"</string>
     <string name="ui_45f1e143" formatted="false">"Guardar prueba en la colección"</string>
     <string name="ui_460bac49" formatted="false">"Error al guardar los estilos. Inténtalo de nuevo."</string>
     <string name="ui_462aba1" formatted="false">"LoRAs"</string>
     <string name="ui_462ef4b" formatted="false">"Local"</string>
+    <string name="ui_4631953" formatted="false">"Largo"</string>
     <string name="ui_463b8987" formatted="false">"Máximo 16 puntos. Deshaz un punto para continuar."</string>
+    <string name="ui_466acce7" formatted="false">"Qwen 3.8 27B Heretic"</string>
     <string name="ui_468a93d7" formatted="false">"Configuración antigua no disponible. Conéctate al servidor original."</string>
     <string name="ui_46c4e625" formatted="false">"Creando tu imagen…"</string>
     <string name="ui_470be2d" formatted="false">"Crear personaje con esta portada"</string>
     <string name="ui_470ee1a6" formatted="false">"Tu feed de imágenes"</string>
+    <string name="ui_472f7dc9" formatted="false">"Texto copiado"</string>
     <string name="ui_477ab19a" formatted="false">"Workflow vacío."</string>
     <string name="ui_47f5d0da" formatted="false">"Imagen. Desliza verticalmente para ver versiones, horizontalmente para otro conjunto."</string>
     <string name="ui_47f6706" formatted="false">"Nuevo "</string>
@@ -263,12 +315,15 @@
     <string name="ui_48815bd3" formatted="false">"¿Eliminar generación?"</string>
     <string name="ui_48b45b05" formatted="false">"Lienzo de composición: dibuja cuadros con el dedo"</string>
     <string name="ui_48e1a6a4" formatted="false">" activos"</string>
+    <string name="ui_48fbc6b0" formatted="false">"Elige un formato y cuenta tu idea."</string>
+    <string name="ui_49b5713" formatted="false">"Poeta"</string>
     <string name="ui_49cb3cc7" formatted="false">"Crear imagen"</string>
     <string name="ui_49fa733a" formatted="false">"Resultado listo. Intentando descargar de nuevo…"</string>
     <string name="ui_4a221caf" formatted="false">"Personajes"</string>
     <string name="ui_4a2b1a0" formatted="false">"Cancelar recorte del vídeo"</string>
     <string name="ui_4a6d757" formatted="false">"Migración no registrada. Archivos conservados."</string>
     <string name="ui_4a7ca716" formatted="false">"Proteger imágenes"</string>
+    <string name="ui_4a880ce" formatted="false">"Medio"</string>
     <string name="ui_4aaed71d" formatted="false">"MOSS Image"</string>
     <string name="ui_4ae5da4e" formatted="false">"Analizar de nuevo"</string>
     <string name="ui_4b6ba4b4" formatted="false">"Transporte de imágenes no disponible"</string>
@@ -286,8 +341,10 @@
     <string name="ui_4d" formatted="false">"M"</string>
     <string name="ui_4d0737d0" formatted="false">" proyectos"</string>
     <string name="ui_4d3af1b" formatted="false">"Todas"</string>
+    <string name="ui_4d3e4594" formatted="false">"Borradores"</string>
     <string name="ui_4d8f870" formatted="false">"Versión de la app"</string>
     <string name="ui_4da6fd85" formatted="false">"Respuesta no válida."</string>
+    <string name="ui_4de62780" formatted="false">"Tu manuscrito empieza aquí"</string>
     <string name="ui_4deff632" formatted="false">"Combina las opciones permitidas. Cada workflow usa solo lo que admite."</string>
     <string name="ui_4e2e8669" formatted="false">"Error tipográfico en el código de recuperación."</string>
     <string name="ui_4e38e91" formatted="false">"Usar "</string>
@@ -300,10 +357,13 @@
     <string name="ui_4fdec0bc" formatted="false">"Opciones de "</string>
     <string name="ui_4ff28d0c" formatted="false">"No disponible en 8 GB: la opción GGUF publicada validó MOSS Base, pero no el MOSS SFT incluido aquí."</string>
     <string name="ui_4ff71afd" formatted="false">"Audios"</string>
+    <string name="ui_5038da45" formatted="false">"Preciso"</string>
     <string name="ui_5063053a" formatted="false">"No hay imágenes disponibles. Usa Imágenes para importar."</string>
+    <string name="ui_50641ab3" formatted="false">"Dirección de escena"</string>
     <string name="ui_5079bb7d" formatted="false">"Privado"</string>
     <string name="ui_508d6b7c" formatted="false">"Conéctate al servidor para buscar opciones."</string>
     <string name="ui_5098dc6" formatted="false">"En bwdacc Desktop, abre Dispositivos y genera un QR para conectar este móvil."</string>
+    <string name="ui_50ca6b6f" formatted="false">"Prompts"</string>
     <string name="ui_50e5f113" formatted="false">"Proporción "</string>
     <string name="ui_51415b80" formatted="false">"Upscale de imagen"</string>
     <string name="ui_515b6ee5" formatted="false">"Generar edición"</string>
@@ -323,9 +383,11 @@
     <string name="ui_5465aa3e" formatted="false">"Abrir conjunto "</string>
     <string name="ui_5486d15f" formatted="false">"Imagen de referencia no disponible. Revisa la etiqueta."</string>
     <string name="ui_54925742" formatted="false">"Carpeta privada inaccesible."</string>
+    <string name="ui_551999a1" formatted="false">"Escena sugerida"</string>
     <string name="ui_554d9a22" formatted="false">"Abrir conjunto"</string>
     <string name="ui_55516792" formatted="false">"Entorno, elementos y detalles…"</string>
     <string name="ui_55519fee" formatted="false">" imágenes."</string>
+    <string name="ui_5564ca10" formatted="false">"Capítulo 1"</string>
     <string name="ui_55ee3481" formatted="false">"¿Olvidar este Desktop?"</string>
     <string name="ui_560cedf1" formatted="false">"Original"</string>
     <string name="ui_560f7974" formatted="false">"Servidor"</string>
@@ -342,6 +404,7 @@
     <string name="ui_579e1bdc" formatted="false">"MiniMax H3 Turbo"</string>
     <string name="ui_57a66bbf" formatted="false">"Disminuir peso de "</string>
     <string name="ui_57abbc0d" formatted="false">"Prueba tu prompt\nPermanece en el compositor después de generar. Las pruebas sin \"me gusta\" permanecen aquí durante 24 horas."</string>
+    <string name="ui_58109ed7" formatted="false">"Escena completa"</string>
     <string name="ui_5822658a" formatted="false">"Actualiza el motor en Desktop para instalar SAM."</string>
     <string name="ui_58326531" formatted="false">"Ruta de subida no válida."</string>
     <string name="ui_58432232" formatted="false">"24+ GB"</string>
@@ -363,28 +426,36 @@
     <string name="ui_5a4b98c1" formatted="false">". Ajusta los enlaces."</string>
     <string name="ui_5a5ca9d8" formatted="false">"Añade el fotograma inicial y el fotograma final."</string>
     <string name="ui_5a5ddf8" formatted="false">"cerrar"</string>
+    <string name="ui_5a9ae7" formatted="false">"Acepta un borrador para incluirlo en la historia. Solo las escenas aceptadas entran en la continuidad."</string>
     <string name="ui_5aeffaa" formatted="false">"Certificado de Desktop no válido"</string>
     <string name="ui_5b2cf4b1" formatted="false">"Hasta 30 s · un rostro frontal y visible. El audio sustituye el sonido original; conserva proporción, sin ampliar."</string>
+    <string name="ui_5b30b518" formatted="false">"Operación interrumpida. Revisa la cola antes de reintentar."</string>
     <string name="ui_5b693a52" formatted="false">"Cerrar extractor"</string>
     <string name="ui_5b8067a9" formatted="false">"Nuevo personaje"</string>
     <string name="ui_5bb8fdde" formatted="false">"Añadido a "</string>
     <string name="ui_5c0034e2" formatted="false">"Usa un clip de entre 2 y 15 segundos para editar."</string>
     <string name="ui_5c7079dd" formatted="false">"Composición"</string>
+    <string name="ui_5c8bffcf" formatted="false">"Voz narrativa"</string>
     <string name="ui_5cb47919" formatted="false">"Conexión remota no disponible."</string>
     <string name="ui_5cc541cf" formatted="false">"Escuchar audio"</string>
     <string name="ui_5cd78724" formatted="false">"Extraer composición"</string>
+    <string name="ui_5cec1304" formatted="false">"Hechos confirmados"</string>
     <string name="ui_5db92906" formatted="false">". Comprueba la conexión."</string>
     <string name="ui_5df235a3" formatted="false">"No se pudo analizar. Revisa el modelo SAM en Desktop."</string>
     <string name="ui_5e5a8d5f" formatted="false">"Seleccionar "</string>
     <string name="ui_5e5f8a9c" formatted="false">"Edición de vídeo H3"</string>
     <string name="ui_5e78cbbe" formatted="false">"Describe el contenido del cuadro "</string>
     <string name="ui_5e8c0ba5" formatted="false">" en cola"</string>
+    <string name="ui_5e99629f" formatted="false">"Equilibrado"</string>
     <string name="ui_5ea81eac" formatted="false">"Generando"</string>
     <string name="ui_5ea9f446" formatted="false">"Generación"</string>
+    <string name="ui_5efea273" formatted="false">"En cola o escribiendo en el PC…"</string>
     <string name="ui_5f2ba62f" formatted="false">"Tu PC y móvil en la misma red privada de Tailscale."</string>
     <string name="ui_5f59bd8" formatted="false">"Usar imágenes como referencia"</string>
     <string name="ui_5f63bdf" formatted="false">"Workflow"</string>
+    <string name="ui_5f66880f" formatted="false">"Continuar"</string>
     <string name="ui_5f9413ab" formatted="false">"No se pudieron migrar las referencias. Se conservaron los datos antiguos."</string>
+    <string name="ui_5f9d5d1" formatted="false">"¿Dónde quieres aplicar el pedido?"</string>
     <string name="ui_5fe120ed" formatted="false">"Refina detalles y conserva proporción, duración y audio. Hasta 15 segundos."</string>
     <string name="ui_6003a916" formatted="false">"Activa First/Last Frame para usar dos fotogramas."</string>
     <string name="ui_603e91c3" formatted="false">"Ajustes de generación y workflow. "</string>
@@ -393,8 +464,10 @@
     <string name="ui_6098cb6a" formatted="false">"Esta instalación ya contiene referencias, proyectos o borradores. No se sobrescribió nada."</string>
     <string name="ui_60bb2dd7" formatted="false">" conjuntos"</string>
     <string name="ui_60c6cb32" formatted="false">"No disponible en 8 GB: no se encontró un workflow validado para este Kromoss INT8."</string>
+    <string name="ui_60cdeef0" formatted="false">"Falta el componente auxiliar de este modelo en el servidor."</string>
     <string name="ui_60dfc224" formatted="false">"Seleccionar varios elementos"</string>
     <string name="ui_611a7980" formatted="false">"Usar para sincronizar labios"</string>
+    <string name="ui_615f252b" formatted="false">"El paquete Bonsai del servidor está incompleto."</string>
     <string name="ui_616126b4" formatted="false">"Hasta 30 segundos. La grabación se detiene al salir de esta pantalla o de la app."</string>
     <string name="ui_6168b18" formatted="false">"Comprobando preprocesadores…"</string>
     <string name="ui_617319d5" formatted="false">" pasos"</string>
@@ -409,6 +482,7 @@
     <string name="ui_629ffa42" formatted="false">"No se encontró ningún LoRA compatible."</string>
     <string name="ui_62d18d6a" formatted="false">"Conectar al PC"</string>
     <string name="ui_634aa1c" formatted="false">"Elige un audio de 0,2 a 30 segundos."</string>
+    <string name="ui_63636a6" formatted="false">"Elimina todas las versiones de los conjuntos seleccionados, incluidas las ocultas, en Feed, Vault, Prompter y Proyectos. Las referencias registradas y los archivos de ComfyUI se conservan. No se puede deshacer."</string>
     <string name="ui_636f715" formatted="false">"El servidor no devolvió ningún ID."</string>
     <string name="ui_63a669" formatted="false">" confirmados. Revisa la cola antes de repetir."</string>
     <string name="ui_63bb40e0" formatted="false">"Archivo de audio no válido."</string>
@@ -423,6 +497,7 @@
     <string name="ui_64e9e76a" formatted="false">"Arrastra para dibujar · mueve las cajas · ajusta desde la esquina"</string>
     <string name="ui_64f2ef9f" formatted="false">": usa "</string>
     <string name="ui_6529e224" formatted="false">"Desktop emparejado"</string>
+    <string name="ui_656de4a9" formatted="false">"Bonsai 2 27B"</string>
     <string name="ui_657b28a4" formatted="false">"En cola · "</string>
     <string name="ui_65a1213e" formatted="false">"Solo elimina la organización del proyecto. Las generaciones permanecen en el Feed y en la Galería."</string>
     <string name="ui_65e9e944" formatted="false">"Composición aplicada."</string>
@@ -438,7 +513,10 @@
     <string name="ui_674db265" formatted="false">"Describe tu video."</string>
     <string name="ui_674dd25d" formatted="false">"Describe tu video…"</string>
     <string name="ui_675a22ce" formatted="false">"Guardar referencia"</string>
+    <string name="ui_675e7b19" formatted="false">"Pide ajustes o continúa la historia…"</string>
     <string name="ui_67a6ea46" formatted="false">"Guarda personajes, estilos, lugares, objetos y composiciones para tus próximas creaciones."</string>
+    <string name="ui_67a83f8e" formatted="false">"Fragmento original"</string>
+    <string name="ui_68001ad8" formatted="false">"Contexto reducido: se omitieron algunas escenas anteriores."</string>
     <string name="ui_686dd20b" formatted="false">"Archivo no válido"</string>
     <string name="ui_687edce0" formatted="false">" pruebas"</string>
     <string name="ui_688c5f03" formatted="false">"Usar grabación"</string>
@@ -448,15 +526,21 @@
     <string name="ui_696401d3" formatted="false">"No se pudo importar. Usa imágenes de hasta 30 MB."</string>
     <string name="ui_6998330a" formatted="false">"Extensión enviada. Sigue el progreso en las versiones."</string>
     <string name="ui_69f1c082" formatted="false">"Error de conexión: "</string>
+    <string name="ui_6a34a36e" formatted="false">"Acortar"</string>
     <string name="ui_6a538d9b" formatted="false">"No se pudo verificar la identidad de Desktop"</string>
     <string name="ui_6aacdc71" formatted="false">"Añade una imagen en + o usa una etiqueta con imagen para usar Klein."</string>
     <string name="ui_6ab21be3" formatted="false">"Extensión de vídeo"</string>
     <string name="ui_6ab5fb31" formatted="false">"Copia de seguridad y recuperación"</string>
+    <string name="ui_6ae0a6b8" formatted="false">"Copiar texto"</string>
+    <string name="ui_6b125966" formatted="false">"Continúa o ajusta el guion…"</string>
     <string name="ui_6b14adb3" formatted="false">"Limpiar feed de Prompter"</string>
     <string name="ui_6b41ca38" formatted="false">"Limpiar generaciones"</string>
     <string name="ui_6bbb2852" formatted="false">"Error al guardar el video."</string>
     <string name="ui_6c26e2af" formatted="false">"Referencia no disponible."</string>
+    <string name="ui_6c49c757" formatted="false">"Texto vacío."</string>
+    <string name="ui_6c749058" formatted="false">"No hay fragmentos de texto disponibles."</string>
     <string name="ui_6c900f67" formatted="false">"Brillo al inclinar"</string>
+    <string name="ui_6cb77ead" formatted="false">"Nueva historia"</string>
     <string name="ui_6cb786ee" formatted="false">"El servidor no admite "</string>
     <string name="ui_6cc2bfee" formatted="false">"¿Eliminar localmente?"</string>
     <string name="ui_6d047fba" formatted="false">"desactivado"</string>
@@ -471,6 +555,7 @@
     <string name="ui_6de6d38e" formatted="false">"Sincronización labial"</string>
     <string name="ui_6e17adcb" formatted="false">"Límite de 12 cuadros."</string>
     <string name="ui_6e1b6840" formatted="false">" imágenes"</string>
+    <string name="ui_6e216543" formatted="false">"Elegir modelo"</string>
     <string name="ui_6e44c622" formatted="false">"Edición de vídeo · referencias"</string>
     <string name="ui_6e7d929d" formatted="false">"Upscale de video…"</string>
     <string name="ui_6ea0adc3" formatted="false">"NSFW desactivado. Activar modo privado"</string>
@@ -485,6 +570,7 @@
     <string name="ui_6fe4cc97" formatted="false">"Mostrando datos guardados en este dispositivo."</string>
     <string name="ui_708173da" formatted="false">"Crear upscale"</string>
     <string name="ui_70fb4dae" formatted="false">"Aumentar peso"</string>
+    <string name="ui_711a1e22" formatted="false">"Revisa la escena: "</string>
     <string name="ui_713c6a24" formatted="false">"Abrir video del feed"</string>
     <string name="ui_71c32d00" formatted="false">"Agregar al proyecto"</string>
     <string name="ui_725c5715" formatted="false">"Elegir "</string>
@@ -497,9 +583,11 @@
     <string name="ui_7371af96" formatted="false">"Imagen no válida."</string>
     <string name="ui_7373edfe" formatted="false">"Conéctate al servidor primero."</string>
     <string name="ui_73857bba" formatted="false">"Error al guardar personajes."</string>
+    <string name="ui_73ad2d8a" formatted="false">"Elimina este texto y sus versiones de la app. Las tareas ya enviadas al PC no se cancelan. No se puede deshacer."</string>
     <string name="ui_7402d32" formatted="false">"Usar en el prompt"</string>
     <string name="ui_740e5c3d" formatted="false">" generando · "</string>
     <string name="ui_743f6de8" formatted="false">"Importa un workflow de API primero."</string>
+    <string name="ui_74560524" formatted="false">"PreviewAny"</string>
     <string name="ui_7476f552" formatted="false">" restantes"</string>
     <string name="ui_747db0e0" formatted="false">"Abajo"</string>
     <string name="ui_747ecda5" formatted="false">"No se pudieron enumerar las LoRA. Comprueba la conexión."</string>
@@ -507,36 +595,49 @@
     <string name="ui_74bdc550" formatted="false">"QR de un solo uso. Confirma la conexión en el ordenador."</string>
     <string name="ui_74c60a20" formatted="false">"Agente"</string>
     <string name="ui_74d9b42d" formatted="false">"Quitar etiqueta NSFW"</string>
+    <string name="ui_750f1906" formatted="false">"El fragmento ha cambiado. Selecciona de nuevo."</string>
     <string name="ui_752148a7" formatted="false">" · Elige una imagen"</string>
     <string name="ui_7542efa6" formatted="false">"Eliminar"</string>
+    <string name="ui_756563a0" formatted="false">"Una mirada íntima a lo cotidiano"</string>
     <string name="ui_75899c9b" formatted="false">"BWD1-…"</string>
     <string name="ui_75db6901" formatted="false">"Guardé mi código en un lugar seguro"</string>
     <string name="ui_75e5fc9a" formatted="false">" imágenes importadas"</string>
     <string name="ui_76066e15" formatted="false">"Elige la red en Desktop"</string>
     <string name="ui_7643cffe" formatted="false">"La colección supera el límite de esta versión."</string>
+    <string name="ui_7646e985" formatted="false">"Usar fragmentos"</string>
     <string name="ui_765bd6fa" formatted="false">"Generando…"</string>
     <string name="ui_765d9c61" formatted="false">"No se aceptan certificados de cliente aquí"</string>
+    <string name="ui_76671543" formatted="false">"StringReplace"</string>
     <string name="ui_766750cd" formatted="false">"Archivo de bóveda no válido"</string>
     <string name="ui_766c1dc6" formatted="false">"Fragmento · "</string>
+    <string name="ui_769bd850" formatted="false">"¿Eliminar escena?"</string>
     <string name="ui_76c5ba22" formatted="false">"Bloques"</string>
     <string name="ui_76d2785a" formatted="false">"Guardar bloque"</string>
     <string name="ui_7713dcbe" formatted="false">"Destino remoto no válido."</string>
+    <string name="ui_772f3655" formatted="false">"Creativo"</string>
     <string name="ui_774ce66e" formatted="false">"No disponible en "</string>
     <string name="ui_7765ce12" formatted="false">"Guarda las imágenes como referencia visual reutilizable para MiniMax H3 Ref2VA."</string>
     <string name="ui_776e8146" formatted="false">"Preparando tu bóveda"</string>
+    <string name="ui_777061cf" formatted="false">"Eliminar escena"</string>
     <string name="ui_777a036a" formatted="false">"La copia de seguridad supera el límite de esta versión (1 GB por archivo, 64 GB en total)."</string>
+    <string name="ui_778b8fe8" formatted="false">"Eliminar texto"</string>
     <string name="ui_778fce41" formatted="false">"Eliminar todas"</string>
     <string name="ui_77ebc8f7" formatted="false">"Sin espacio para preparar la restauración."</string>
     <string name="ui_7813930d" formatted="false">"No se encontraron fragmentos"</string>
     <string name="ui_78201880" formatted="false">"Ajustes avanzados de generación"</string>
     <string name="ui_78250b5b" formatted="false">"NSFW activado. Desactivar modo privado"</string>
+    <string name="ui_782fc113" formatted="false">"Versiones"</string>
     <string name="ui_786c7f2f" formatted="false">"El emparejamiento requiere una IPv4 local o de Tailscale."</string>
+    <string name="ui_78751c35" formatted="false">"Edición sugerida"</string>
     <string name="ui_788e34b8" formatted="false">"Restauración incompleta. Archivos conservados."</string>
     <string name="ui_7896a398" formatted="false">"Error de autenticación de la bóveda"</string>
     <string name="ui_78f40d3d" formatted="false">" · %.2f MP"</string>
+    <string name="ui_790e32a2" formatted="false">"Conexión local · misma red"</string>
     <string name="ui_79a4eb03" formatted="false">"Generando RefMod…"</string>
+    <string name="ui_79e66d57" formatted="false">"¿Eliminar texto?"</string>
     <string name="ui_7a04f1e5" formatted="false">"El lote aún tiene generaciones en curso. Espera a que termine o usa Sanitize para limpiar todo."</string>
     <string name="ui_7a087a6a" formatted="false">"Operación cancelada."</string>
+    <string name="ui_7a0d2416" formatted="false">"Elige un modelo disponible."</string>
     <string name="ui_7a1ee53d" formatted="false">"Demasiados intentos. Espera un minuto."</string>
     <string name="ui_7a3b2f37" formatted="false">"Solo MiniMax H3 Ref2VA."</string>
     <string name="ui_7a57f5c0" formatted="false">"Este medio no tiene prompt guardado."</string>
@@ -554,11 +655,17 @@
     <string name="ui_7cfccfbd" formatted="false">"Falló"</string>
     <string name="ui_7d09009a" formatted="false">"Conexión remota cerrada."</string>
     <string name="ui_7d3114b5" formatted="false">"Cerrar"</string>
+    <string name="ui_7d5cf618" formatted="false">"Minimalista"</string>
     <string name="ui_7d82ec73" formatted="false">"Sin conexión · reintento automático"</string>
     <string name="ui_7dc85305" formatted="false">"Sin permiso de micrófono. Puedes importar un audio."</string>
+    <string name="ui_7dd9e574" formatted="false">"No se encontró la tarea en el servidor. Reintenta."</string>
+    <string name="ui_7e7cfe52" formatted="false">"Generar resumen"</string>
     <string name="ui_7e93764d" formatted="false">"Buscando datos en el servidor…"</string>
+    <string name="ui_7e9d24d5" formatted="false">"¿Cómo empieza tu historia?"</string>
     <string name="ui_7ef5c5c1" formatted="false">"Edición enviada. Sigue el progreso en Versiones."</string>
     <string name="ui_7fdd9422" formatted="false">"Error al leer personajes."</string>
+    <string name="ui_7fe490c1" formatted="false">"Escribe una solicitud de hasta 12.000 caracteres."</string>
+    <string name="ui_800cd975" formatted="false">"Conéctate al PC para cargar los modelos de texto."</string>
     <string name="ui_80107c58" formatted="false">"La imagen original no está guardada en este dispositivo."</string>
     <string name="ui_80913ef8" formatted="false">"Fragmento de audio"</string>
     <string name="ui_80b56d99" formatted="false">"Eliminar del feed"</string>
@@ -567,11 +674,14 @@
     <string name="ui_81b86e6" formatted="false">"Archivo inesperado en la colección. No se creó la copia de seguridad."</string>
     <string name="ui_81c091a4" formatted="false">"La restauración requiere una instalación vacía. Se conservó la colección actual."</string>
     <string name="ui_81c3" formatted="false">" MP"</string>
+    <string name="ui_81dfa064" formatted="false">"Contexto de la última generación"</string>
+    <string name="ui_821ea0c5" formatted="false">"Cronista"</string>
     <string name="ui_82445cf5" formatted="false">"Idioma"</string>
     <string name="ui_82a2f4e8" formatted="false">"Generando edición…"</string>
     <string name="ui_82aa37e0" formatted="false">"No hay campos simples editables."</string>
     <string name="ui_82b3d5a8" formatted="false">"Reproducción"</string>
     <string name="ui_82bf6e92" formatted="false">"Imagen"</string>
+    <string name="ui_82c58cb5" formatted="false">"Solo elimina la organización del proyecto. Las generaciones permanecen en el Feed y en Vault."</string>
     <string name="ui_82e80b63" formatted="false">"Actualizar publicaciones"</string>
     <string name="ui_82ecce5b" formatted="false">"Usa Desktop mediante la red local o Tailscale."</string>
     <string name="ui_832a2b0e" formatted="false">"Código copiado. Guárdalo en un lugar independiente."</string>
@@ -581,18 +691,24 @@
     <string name="ui_83f53371" formatted="false">"Capa "</string>
     <string name="ui_83ff" formatted="false">" a "</string>
     <string name="ui_842c8202" formatted="false">"1920 px"</string>
+    <string name="ui_846de20a" formatted="false">"Pide cambios o continúa el texto…"</string>
     <string name="ui_84d8" formatted="false">" h "</string>
     <string name="ui_850622b9" formatted="false">"Volver a los proyectos"</string>
     <string name="ui_85138964" formatted="false">"Modo de video"</string>
     <string name="ui_856e71b8" formatted="false">"Posición del video, "</string>
     <string name="ui_85885227" formatted="false">"Grabar audio"</string>
+    <string name="ui_85c7a83a" formatted="false">"No hay versiones anteriores."</string>
     <string name="ui_86046d9" formatted="false">"Agregar referencia y etiquetas"</string>
+    <string name="ui_86167650" formatted="false">"Acción, ritmo y detalles visuales"</string>
     <string name="ui_861ddaa2" formatted="false">"Finalizando etapa"</string>
     <string name="ui_8628" formatted="false">" px"</string>
     <string name="ui_866ae1f0" formatted="false">"Eliminar imagen"</string>
     <string name="ui_8697e124" formatted="false">"El video ya tiene esta resolución. Elige un tamaño mayor."</string>
     <string name="ui_86982149" formatted="false">"Cerrar información"</string>
+    <string name="ui_86ae4735" formatted="false">"Objetivo, obstáculo y cambio esperado"</string>
     <string name="ui_8735192e" formatted="false">"Agente preparando prompt"</string>
+    <string name="ui_879da59e" formatted="false">"¿Qué vamos a crear?"</string>
+    <string name="ui_87ab182a" formatted="false">"Límite"</string>
     <string name="ui_87ab3031" formatted="false">"Limpiar"</string>
     <string name="ui_87f27b98" formatted="false">"Cerrar monitor del servidor"</string>
     <string name="ui_87f2c89f" formatted="false">"LoRAs "</string>
@@ -613,6 +729,7 @@
     <string name="ui_8a9472aa" formatted="false">"Enlace rechazado en la bóveda"</string>
     <string name="ui_8ab865b2" formatted="false">"Elimina este fragmento. Se conservan las generaciones y los archivos de ComfyUI."</string>
     <string name="ui_8ad9e6c" formatted="false">"Importar audio"</string>
+    <string name="ui_8aed7fb" formatted="false">"Restaurar"</string>
     <string name="ui_8b513930" formatted="false">"Usar como portada"</string>
     <string name="ui_8bb561cb" formatted="false">" elementos de toda la app?"</string>
     <string name="ui_8bc25e22" formatted="false">" en ejecución · "</string>
@@ -621,11 +738,14 @@
     <string name="ui_8c9a8a24" formatted="false">"Agregar generaciones al proyecto"</string>
     <string name="ui_8ce40dd8" formatted="false">"Descarga del video: HTTP "</string>
     <string name="ui_8d2439b6" formatted="false">"Usar video completo"</string>
+    <string name="ui_8d57572d" formatted="false">"Nombre del capítulo"</string>
     <string name="ui_8d9ceed9" formatted="false">"Seleccionar generación "</string>
     <string name="ui_8df548cd" formatted="false">"Editando video…"</string>
     <string name="ui_8e109dd5" formatted="false">"Pasos"</string>
     <string name="ui_8e1184e0" formatted="false">"Pausar"</string>
+    <string name="ui_8e21659d" formatted="false">"Opciones de escritura"</string>
     <string name="ui_8e6a50d" formatted="false">"Enviando imagen para editar…"</string>
+    <string name="ui_8e8cbc8f" formatted="false">"Resumen de la escena"</string>
     <string name="ui_8eb59aba" formatted="false">"Qué evitar en esta generación…"</string>
     <string name="ui_8ecb642e" formatted="false">"Editar composición por cajas"</string>
     <string name="ui_8ed2a922" formatted="false">"Extender"</string>
@@ -634,12 +754,18 @@
     <string name="ui_8f78b382" formatted="false">"No se ha añadido audio"</string>
     <string name="ui_8fc5d426" formatted="false">"Opciones de generación"</string>
     <string name="ui_8fee9591" formatted="false">"Medio de origen ausente."</string>
+    <string name="ui_9027ed14" formatted="false">"Estilo de escritura"</string>
     <string name="ui_90431a4e" formatted="false">"Finalizar ajustes"</string>
+    <string name="ui_90461163" formatted="false">"Expandir"</string>
+    <string name="ui_904b28cf" formatted="false">"Actualizar"</string>
+    <string name="ui_9064032f" formatted="false">"Acceso denegado. Vuelve a emparejar."</string>
     <string name="ui_90923a9e" formatted="false">"No se pudieron guardar las referencias."</string>
+    <string name="ui_909ff5b7" formatted="false">"Multimedia"</string>
     <string name="ui_90aedcc1" formatted="false">"No disponible en 8 GB: este workflow aún no tiene un perfil de memoria validado."</string>
     <string name="ui_90cb539b" formatted="false">"Elimina las pruebas sin me gusta, incluidas las ocultas y las de sesiones anteriores. Las pruebas guardadas se eliminan de Prompter y permanecen en Feed, Galería y Proyectos. Tu prompt se conserva. Las tareas ya enviadas pueden terminar en ComfyUI, pero no volverán a la app."</string>
     <string name="ui_910e5c07" formatted="false">"LoRA de referencia no instalado: "</string>
     <string name="ui_9118d0a9" formatted="false">"La generación falló. "</string>
+    <string name="ui_91a08f9b" formatted="false">"Hechos fijos, relaciones y reglas del universo. Los resúmenes quedan vinculados a las escenas de origen."</string>
     <string name="ui_91ac358f" formatted="false">"RefMod"</string>
     <string name="ui_91e2e953" formatted="false">"No hay decodificador de software disponible"</string>
     <string name="ui_9230735f" formatted="false">"Finalizando operaciones locales y eliminando archivos."</string>
@@ -658,6 +784,7 @@
     <string name="ui_93eefb32" formatted="false">"Invertir fotogramas"</string>
     <string name="ui_947b7b2c" formatted="false">"Mapa importado"</string>
     <string name="ui_950993b6" formatted="false">" no disponible en el servidor. Desactiva Agente para usar el flujo de trabajo normal."</string>
+    <string name="ui_951ea7f1" formatted="false">"Textos"</string>
     <string name="ui_9537cd9c" formatted="false">"MP3, WAV u otro audio compatible con el dispositivo."</string>
     <string name="ui_95678d19" formatted="false">"Interfaz"</string>
     <string name="ui_959a151c" formatted="false">"Medio de origen no disponible."</string>
@@ -665,11 +792,13 @@
     <string name="ui_95d3e84e" formatted="false">"Flujo de trabajo activo"</string>
     <string name="ui_95da848e" formatted="false">"Cerrar vista previa"</string>
     <string name="ui_9653fa38" formatted="false">"Bloque de control"</string>
+    <string name="ui_9656a944" formatted="false">"Editar borrador"</string>
     <string name="ui_96622a25" formatted="false">"Audio no disponible. Impórtalo de nuevo."</string>
     <string name="ui_968c1610" formatted="false">"Ver todos"</string>
     <string name="ui_96af283e" formatted="false">"Credencial remota no válida."</string>
     <string name="ui_96c18717" formatted="false">"El video aún no está disponible en el dispositivo."</string>
     <string name="ui_970b8863" formatted="false">"Enlace rechazado en la restauración."</string>
+    <string name="ui_970d92b9" formatted="false">"Primero añade una imagen o un vídeo a Vault."</string>
     <string name="ui_97cdf34c" formatted="false">"Elegir dónde guardar"</string>
     <string name="ui_9800151c" formatted="false">"Mapa listo. Guarda el bloque para conservarlo."</string>
     <string name="ui_9819ac97" formatted="false">"2560 px · 2K"</string>
@@ -682,6 +811,7 @@
     <string name="ui_99d42ae6" formatted="false">"Biblioteca"</string>
     <string name="ui_99ed61b3" formatted="false">"Preparando edición…"</string>
     <string name="ui_99f8e12e" formatted="false">"Relación de aspecto del video fuera del límite del workflow."</string>
+    <string name="ui_9a364e28" formatted="false">"Guardado en Feed y Vault"</string>
     <string name="ui_9a61c450" formatted="false">"Actualizando…"</string>
     <string name="ui_9a64ef4a" formatted="false">"Seleccionar referencia "</string>
     <string name="ui_9a66368b" formatted="false">"Reabre la app para completar la restauración."</string>
@@ -696,10 +826,13 @@
     <string name="ui_9c03b1a2" formatted="false">"Enviando clip para editar…"</string>
     <string name="ui_9c44089a" formatted="false">"Log de ComfyUI · "</string>
     <string name="ui_9c94c117" formatted="false">"Dibuja tu primer cuadro"</string>
+    <string name="ui_9cb28e03" formatted="false">"El modelo terminó sin texto. Prueba otra solicitud u otro modelo."</string>
     <string name="ui_9cd9040c" formatted="false">"La etiqueta se eliminará de esta app. Las generaciones anteriores permanecerán iguales."</string>
+    <string name="ui_9d6346b3" formatted="false">"Describe la idea para tu prompt…"</string>
     <string name="ui_9d8f4921" formatted="false">"Edición Ref2VA no disponible en 8 GB: el perfil investigado cubre FL2VA."</string>
     <string name="ui_9d9fdf80" formatted="false">". Desliza para navegar."</string>
     <string name="ui_9dc" formatted="false">"Aceptar"</string>
+    <string name="ui_9e036df4" formatted="false">"Se recibió una respuesta de texto inválida del servidor."</string>
     <string name="ui_9ef4513f" formatted="false">"Guardando resultado"</string>
     <string name="ui_9f05123e" formatted="false">"Buscar LoRA"</string>
     <string name="ui_9f4b6c43" formatted="false">"Personaje"</string>
@@ -707,6 +840,7 @@
     <string name="ui_9f7feb46" formatted="false">"Selecciona hasta tres imágenes por importación."</string>
     <string name="ui_9fbce0db" formatted="false">"IPv4 no válida."</string>
     <string name="ui_9ffb85fc" formatted="false">"Videos"</string>
+    <string name="ui_a011c40e" formatted="false">"Reutilizar solicitud"</string>
     <string name="ui_a031eb37" formatted="false">"Imagen base no disponible."</string>
     <string name="ui_a03bca27" formatted="false">"Dibujar nuevo cuadro"</string>
     <string name="ui_a059fc17" formatted="false">"Copia de seguridad incompleta o con datos adicionales."</string>
@@ -719,19 +853,23 @@
     <string name="ui_a1c8f8e3" formatted="false">"Video enviado como nueva generación."</string>
     <string name="ui_a1e19a07" formatted="false">"Upscale no disponible"</string>
     <string name="ui_a20f88ec" formatted="false">"Elegir portada"</string>
+    <string name="ui_a215dc50" formatted="false">"No hay modelos de texto disponibles en el servidor."</string>
     <string name="ui_a2b34d22" formatted="false">"Falló la extracción. Revisa el preprocesador y sus modelos en ComfyUI."</string>
     <string name="ui_a2b52366" formatted="false">"Error al guardar el proyecto."</string>
     <string name="ui_a3055c0e" formatted="false">"Se aplican por la etiqueta solo con un modelo compatible. Los pesos se aplican al modelo."</string>
     <string name="ui_a3ace3b1" formatted="false">"Dibuja el nuevo cuadro en la imagen."</string>
+    <string name="ui_a3cf3c5c" formatted="false">"Cineasta"</string>
     <string name="ui_a3e4753e" formatted="false">"Bloque de copia de seguridad no válido."</string>
     <string name="ui_a4100f0f" formatted="false">"Vista previa protegida; mantén presionado para revelar"</string>
     <string name="ui_a4373734" formatted="false">"Organiza tus generaciones\nCrea un proyecto y reúne imágenes y videos."</string>
     <string name="ui_a4732bd3" formatted="false">"Nombre de la referencia"</string>
     <string name="ui_a4af3290" formatted="false">"Reanudar"</string>
     <string name="ui_a4b25372" formatted="false">"Las referencias superan el límite del workflow."</string>
+    <string name="ui_a4c8bdde" formatted="false">"Revisar"</string>
     <string name="ui_a4eddbb9" formatted="false">"Destino ambiguo en la restauración. Archivos conservados."</string>
     <string name="ui_a50bf47f" formatted="false">"Restaurar en esta instalación"</string>
     <string name="ui_a54c6f83" formatted="false">"Archivo no válido."</string>
+    <string name="ui_a57f150b" formatted="false">"Modelos instalados"</string>
     <string name="ui_a5dd2842" formatted="false">"First/Last Frame"</string>
     <string name="ui_a5ef3d39" formatted="false">"Clip de entrada no válido."</string>
     <string name="ui_a60c70d1" formatted="false">"¿Problemas con internet?"</string>
@@ -751,6 +889,7 @@
     <string name="ui_a83bc6ab" formatted="false">"Elementos eliminados. Algunos archivos o ajustes no se pudieron limpiar; intente Sanitize nuevamente."</string>
     <string name="ui_a85ec354" formatted="false">"Vinculación no completada (HTTP "</string>
     <string name="ui_a863fec0" formatted="false">"Usa el QR de bwdacc Desktop."</string>
+    <string name="ui_a8bb7d45" formatted="false">"La escena y sus resúmenes dejarán de formar parte de la historia."</string>
     <string name="ui_a8ff92c3" formatted="false">"No se pudo leer la colección."</string>
     <string name="ui_a912e667" formatted="false">" portadas de reserva de este workflow"</string>
     <string name="ui_a9181d2" formatted="false">"Guardar como referencia"</string>
@@ -774,6 +913,7 @@
     <string name="ui_ab50571c" formatted="false">"Más de 24 GB"</string>
     <string name="ui_ab7a5137" formatted="false">"Opciones de referencia"</string>
     <string name="ui_ab7b47ac" formatted="false">"Credencial no válida."</string>
+    <string name="ui_ab922742" formatted="false">"Dale espacio a tu idea"</string>
     <string name="ui_abe6b1cd" formatted="false">"Activa el modo privado para usar esta referencia."</string>
     <string name="ui_abf6eae8" formatted="false">"Destino del túnel no válido."</string>
     <string name="ui_ac338966" formatted="false">"Versión de copia de seguridad no compatible."</string>
@@ -786,6 +926,7 @@
     <string name="ui_acf63535" formatted="false">"Esta versión todavía no tiene imagen disponible."</string>
     <string name="ui_ad5bffff" formatted="false">"Generación enviada, pero no se pudo guardar la configuración. La reutilización dependerá del historial del servidor."</string>
     <string name="ui_ad9a4a30" formatted="false">"Recortar fragmento y extender video"</string>
+    <string name="ui_ada08e2f" formatted="false">"No hay modelos de texto configurados en este servidor."</string>
     <string name="ui_adcedc04" formatted="false">"Código de recuperación no válido."</string>
     <string name="ui_add90b3a" formatted="false">"+ Nueva ubicación"</string>
     <string name="ui_adf6c772" formatted="false">"bwdacc"</string>
@@ -796,6 +937,7 @@
     <string name="ui_af4ce07b" formatted="false">"Explorar tutoriales"</string>
     <string name="ui_af8d6ad" formatted="false">"Texto y cuadros · %d pasos"</string>
     <string name="ui_afae79b8" formatted="false">"Las portadas SFW protegen el contenido privado."</string>
+    <string name="ui_afc03345" formatted="false">"Actualizando resumen…"</string>
     <string name="ui_afc1030b" formatted="false">"Actualizar RefMod H3"</string>
     <string name="ui_afedf945" formatted="false">"Modelo del agente "</string>
     <string name="ui_aff2029f" formatted="false">"Seguir el final"</string>
@@ -811,6 +953,7 @@
     <string name="ui_b149e3db" formatted="false">"Actualizado · "</string>
     <string name="ui_b22f0915" formatted="false">"No se pudieron leer los estilos guardados."</string>
     <string name="ui_b24cfbcc" formatted="false">"Ocultar búho"</string>
+    <string name="ui_b2735857" formatted="false">"Aún no hay archivos multimedia."</string>
     <string name="ui_b29cf348" formatted="false">"Tailscale · acceso fuera de casa"</string>
     <string name="ui_b2b2ce39" formatted="false">"Eliminar video"</string>
     <string name="ui_b2cf59dc" formatted="false">"no disponible en este workflow"</string>
@@ -822,10 +965,14 @@
     <string name="ui_b478f709" formatted="false">"Error al guardar."</string>
     <string name="ui_b486135d" formatted="false">"Nuevo proyecto"</string>
     <string name="ui_b49658e0" formatted="false">"Usar portada"</string>
+    <string name="ui_b49c1eb8" formatted="false">"Longitud de respuesta"</string>
     <string name="ui_b4b9864" formatted="false">"Aún no hay nada aquí"</string>
+    <string name="ui_b4d31179" formatted="false">"Historia"</string>
     <string name="ui_b508400a" formatted="false">"Elimina esta referencia. Tus generaciones y los archivos en ComfyUI se conservan."</string>
     <string name="ui_b515f25e" formatted="false">"QR caducado, usado o rechazado en Desktop."</string>
+    <string name="ui_b5a6dc62" formatted="false">"Expande el fragmento con acciones y detalles concretos."</string>
     <string name="ui_b5b4f434" formatted="false">" fallaron"</string>
+    <string name="ui_b5bb1018" formatted="false">"Guion"</string>
     <string name="ui_b5dba1dc" formatted="false">"Error al guardar. Inténtalo de nuevo."</string>
     <string name="ui_b626a114" formatted="false">" publicaciones"</string>
     <string name="ui_b6a53e35" formatted="false">"Tu feed está vacío"</string>
@@ -839,6 +986,8 @@
     <string name="ui_b8d14074" formatted="false">"Workflows"</string>
     <string name="ui_b8ee0823" formatted="false">"Enlace rechazado en la colección."</string>
     <string name="ui_b9022630" formatted="false">"Animar imagen"</string>
+    <string name="ui_b959689c" formatted="false">"No hay pasajes disponibles para editar."</string>
+    <string name="ui_b9c7f75a" formatted="false">"Reescribe el fragmento: "</string>
     <string name="ui_b9e33ef2" formatted="false">"Añadir audio"</string>
     <string name="ui_ba01e0f6" formatted="false">"Importar imágenes"</string>
     <string name="ui_ba27688a" formatted="false">"Restauración modificada. Archivos conservados."</string>
@@ -859,6 +1008,7 @@
     <string name="ui_bc439c36" formatted="false">"Composición lista. Revisa nombres y posiciones de los recuadros."</string>
     <string name="ui_bc6ed5ea" formatted="false">"Micrófono no disponible. Revisa el permiso e inténtalo de nuevo."</string>
     <string name="ui_bcc44ad6" formatted="false">"Anima la boca de la imagen con tu audio. El resultado es un vídeo nuevo."</string>
+    <string name="ui_bcc68b51" formatted="false">"No se pudo guardar el texto. Los archivos existentes se conservaron."</string>
     <string name="ui_bd07a9d9" formatted="false">"Generación completada en el servidor"</string>
     <string name="ui_bd71f69c" formatted="false">"Terminal"</string>
     <string name="ui_bde5378f" formatted="false">"Prompt negativo"</string>
@@ -867,13 +1017,17 @@
     <string name="ui_be70c124" formatted="false">"QR caducado. Genera otro en Desktop."</string>
     <string name="ui_be738626" formatted="false">"Error al cambiar de workflow: "</string>
     <string name="ui_be86259f" formatted="false">"Apariencia y características constantes…"</string>
+    <string name="ui_beb0917c" formatted="false">"Elimina todas las imágenes, vídeos, pruebas, historiales y referencias de generación de esta app, incluidos los elementos ocultos y en curso. Feed, Vault y Prompter quedan vacíos; los proyectos pierden sus generaciones.\n\nSe conservan workflows, personajes, estilos, lugares, ajustes y archivos de ComfyUI. Las tareas del servidor no se cancelan ni volverán a la app. No se puede deshacer."</string>
     <string name="ui_bee6a9c9" formatted="false">"El clip original no está guardado en este dispositivo."</string>
+    <string name="ui_bf1807e4" formatted="false">"No hay borradores pendientes. Continúa la historia desde el campo de abajo."</string>
+    <string name="ui_bf3c9b9" formatted="false">"Escritura"</string>
     <string name="ui_bf91f749" formatted="false">"No se pudo abrir el archivo multimedia original."</string>
     <string name="ui_c05d2b85" formatted="false">"Ubicaciones · #"</string>
     <string name="ui_c0696c20" formatted="false">"Disminuir peso"</string>
     <string name="ui_c07ed788" formatted="false">"Usar fragmento y continuar"</string>
     <string name="ui_c1103a1f" formatted="false">"¿Eliminar estilo?"</string>
     <string name="ui_c128f496" formatted="false">"Un LLM local reescribe tu solicitud para el modelo elegido. El prompt original queda guardado.\n\nNSFW desactivado: Qwen 3.8 27B.\nNSFW activado: Qwen 3.8 27B Heretic.\n\nAmbas variantes usan las mismas instrucciones por workflow y mantienen el codificador de texto original."</string>
+    <string name="ui_c15be0fc" formatted="false">"Prompt para"</string>
     <string name="ui_c162b08a" formatted="false">"Admisión local rechazada."</string>
     <string name="ui_c1f3d60b" formatted="false">"Objeto / personaje"</string>
     <string name="ui_c21bf501" formatted="false">"Las generaciones guardadas se conservan. Elimine también este teléfono en la lista Dispositivos de Desktop para revocar el acceso."</string>
@@ -883,23 +1037,31 @@
     <string name="ui_c2bf0ab6" formatted="false">"Crear nueva referencia"</string>
     <string name="ui_c300a549" formatted="false">"objeto"</string>
     <string name="ui_c30511d7" formatted="false">"Buscando elementos de la composición…"</string>
+    <string name="ui_c3124bb6" formatted="false">"Elimina las pruebas sin me gusta, incluidas las ocultas y las de sesiones anteriores. Las pruebas guardadas se eliminan de Prompter y permanecen en Feed, Vault y Proyectos. Tu prompt se conserva. Las tareas ya enviadas pueden terminar en ComfyUI, pero no volverán a la app."</string>
+    <string name="ui_c35e9575" formatted="false">"Revisa el texto anterior: "</string>
     <string name="ui_c3646aa8" formatted="false">"Añadir fotograma"</string>
     <string name="ui_c3665b" formatted="false">"Resolución"</string>
     <string name="ui_c3966660" formatted="false">"Buscar fragmentos"</string>
+    <string name="ui_c401988a" formatted="false">"Acorta el fragmento preservando los hechos."</string>
     <string name="ui_c4441287" formatted="false">"Opciones de ubicación "</string>
     <string name="ui_c465d334" formatted="false">"Editar recuadros"</string>
+    <string name="ui_c46ff592" formatted="false">"Actualiza el módulo de escritura en el PC para usar memoria y capítulos."</string>
     <string name="ui_c4bb5dea" formatted="false">"Usa todas las imágenes de esta referencia."</string>
     <string name="ui_c52f1d2b" formatted="false">"MuseTalk 1.5 · "</string>
+    <string name="ui_c55ef05d" formatted="false">"Editar texto"</string>
     <string name="ui_c59f07a5" formatted="false">"En cola"</string>
     <string name="ui_c5b8a4f2" formatted="false">"Editar video"</string>
     <string name="ui_c5c7bd2c" formatted="false">"Error de importación: "</string>
     <string name="ui_c5d74caa" formatted="false">", añadir imagen"</string>
     <string name="ui_c5ddd14b" formatted="false">"Nuevo bloque"</string>
+    <string name="ui_c63329d5" formatted="false">"Opciones de la escena"</string>
+    <string name="ui_c6349352" formatted="false">"Guiones, historias y más. Escribe, continúa y mejora con tus modelos locales."</string>
     <string name="ui_c63d51b6" formatted="false">"El historial antiguo contiene más referencias de las que admite este editor. Ninguna referencia se descartará silenciosamente."</string>
     <string name="ui_c66bec25" formatted="false">"Nueva ubicación"</string>
     <string name="ui_c68f44d" formatted="false">"Contenido original no disponible."</string>
     <string name="ui_c6973ceb" formatted="false">"Usa el código QR generado por bwdacc Desktop."</string>
     <string name="ui_c6ca8ffe" formatted="false">"Derecha"</string>
+    <string name="ui_c6d86d9c" formatted="false">"Nuevo texto"</string>
     <string name="ui_c6f0f8a8" formatted="false">"A continuación"</string>
     <string name="ui_c7593caf" formatted="false">"Describe movimiento, cámara y sonidos…"</string>
     <string name="ui_c7c3ee65" formatted="false">"3 portadas predeterminadas de reserva"</string>
@@ -916,7 +1078,11 @@
     <string name="ui_c96c7e30" formatted="false">"Archivo demasiado grande"</string>
     <string name="ui_c9702175" formatted="false">"Este archivo no es una copia de seguridad compatible de bwdacc."</string>
     <string name="ui_c977087" formatted="false">"Modo Agente, "</string>
+    <string name="ui_c9ab3656" formatted="false">"La memoria fija es demasiado larga. Selecciona menos fragmentos."</string>
     <string name="ui_c9e3aaaf" formatted="false">". Consulta el catálogo del paquete."</string>
+    <string name="ui_ca07c196" formatted="false">"Continúa desde donde lo dejaste, sin repetir el texto anterior."</string>
+    <string name="ui_ca33e036" formatted="false">"Imágenes sensoriales y musicalidad"</string>
+    <string name="ui_ca45b009" formatted="false">"Natural"</string>
     <string name="ui_ca63ec8e" formatted="false">"Fuente de condicionamiento privado no válida"</string>
     <string name="ui_ca712872" formatted="false">"● Desconectado"</string>
     <string name="ui_cae9ef12" formatted="false">"Tu colección empieza aquí"</string>
@@ -930,6 +1096,7 @@
     <string name="ui_cd291704" formatted="false">"Conexión de Tailscale"</string>
     <string name="ui_cd2b30e3" formatted="false">"Hasta 8 RefMods por generación."</string>
     <string name="ui_cd3be48a" formatted="false">" portada añadida."</string>
+    <string name="ui_cd64da3d" formatted="false">"No se pudieron cargar los modelos. Toca el selector para reintentar."</string>
     <string name="ui_cd745297" formatted="false">"Idioma de la aplicación"</string>
     <string name="ui_cd866cab" formatted="false">"Resultado del análisis no válido."</string>
     <string name="ui_cdacae86" formatted="false">"Cámara no disponible. Puedes pegar el código de Desktop."</string>
@@ -943,6 +1110,9 @@
     <string name="ui_cf175c93" formatted="false">"Tamaño máximo"</string>
     <string name="ui_cf93ad3c" formatted="false">"Apunta al QR de Dispositivos en Desktop."</string>
     <string name="ui_cfc2edff" formatted="false">"Actualización pausada"</string>
+    <string name="ui_cfce21e8" formatted="false">"Memoria de la historia"</string>
+    <string name="ui_cfed0dc3" formatted="false">"Descartar"</string>
+    <string name="ui_d03f082d" formatted="false">"Ningún escritorio emparejado"</string>
     <string name="ui_d0452996" formatted="false">"Esperando conexión con el servidor"</string>
     <string name="ui_d0a20d24" formatted="false">"Error al guardar la portada."</string>
     <string name="ui_d0ffe12f" formatted="false">"Genera una imagen primero para usarla como portada."</string>
@@ -972,6 +1142,7 @@
     <string name="ui_d52e6440" formatted="false">"Imágenes"</string>
     <string name="ui_d54741ef" formatted="false">"Generando descripción…"</string>
     <string name="ui_d5ea4fb4" formatted="false">"Eliminar de este proyecto"</string>
+    <string name="ui_d5fda156" formatted="false">"Ideas, artículos y textos cotidianos."</string>
     <string name="ui_d6315fe7" formatted="false">"Elige una imagen o un vídeo para usar este audio."</string>
     <string name="ui_d644fdcd" formatted="false">"Dirección no válida. Usa http://IP:puerto."</string>
     <string name="ui_d69b722c" formatted="false">"Configuración demasiado grande"</string>
@@ -980,13 +1151,17 @@
     <string name="ui_d701ed30" formatted="false">"Incluir"</string>
     <string name="ui_d723a5f4" formatted="false">"IDs de referencia ya utilizados en el workflow."</string>
     <string name="ui_d72d5c0c" formatted="false">"activado"</string>
+    <string name="ui_d7311496" formatted="false">"No se encontraron modelos."</string>
     <string name="ui_d80f33d" formatted="false">"ID no válido"</string>
     <string name="ui_d831ea3c" formatted="false">" referencias"</string>
     <string name="ui_d8a844c4" formatted="false">"Revisa el LoRA restringido en este workflow importado: "</string>
     <string name="ui_d92ea49d" formatted="false">"Elegir "</string>
     <string name="ui_d994c44d" formatted="false">"Silenciar video"</string>
     <string name="ui_d9be1dd3" formatted="false">"Agente activado: el LLM prepara el prompt antes de generar."</string>
+    <string name="ui_d9d37a3e" formatted="false">"Revisando fragmento"</string>
     <string name="ui_da14de42" formatted="false">"Duración original del clip"</string>
+    <string name="ui_dac3f9e6" formatted="false">"Conexión anterior · empareja por LAN o Tailscale"</string>
+    <string name="ui_dae67b67" formatted="false">"Generar texto"</string>
     <string name="ui_dafd92cd" formatted="false">"Preparando análisis…"</string>
     <string name="ui_db0ac6f1" formatted="false">"La biblioteca cambió durante la restauración. Archivos preservados."</string>
     <string name="ui_db1d3f9f" formatted="false">"No hay selector de audio disponible."</string>
@@ -1001,8 +1176,10 @@
     <string name="ui_dc3c7869" formatted="false">"Nuevo proyecto…"</string>
     <string name="ui_dc47bdf3" formatted="false">"Conéctate al servidor en Ajustes antes de editar."</string>
     <string name="ui_dce76738" formatted="false">"Usar Klein"</string>
+    <string name="ui_dcffc540" formatted="false">"¿De qué tratará el guion?"</string>
     <string name="ui_dd2534b6" formatted="false">"Elige la placa del servidor."</string>
     <string name="ui_dd2c7cfc" formatted="false">"Eliminar LoRA "</string>
+    <string name="ui_ddf1072b" formatted="false">"Escribir…"</string>
     <string name="ui_de2d27c8" formatted="false">"Usar cuadros"</string>
     <string name="ui_de34c340" formatted="false">"Usar portada "</string>
     <string name="ui_de9e07f8" formatted="false">"Eliminar fondo"</string>
@@ -1018,37 +1195,46 @@
     <string name="ui_e0f3a0f4" formatted="false">" referencias a la vez."</string>
     <string name="ui_e11d7733" formatted="false">"Listo"</string>
     <string name="ui_e1358a25" formatted="false">"Conectar"</string>
+    <string name="ui_e14e3ea" formatted="false">"Nuevo prompt"</string>
     <string name="ui_e1844cfd" formatted="false">"ID de LoRA duplicado."</string>
     <string name="ui_e19f7948" formatted="false">"No se pudo reutilizar: "</string>
     <string name="ui_e1b6d903" formatted="false">"Hasta 3 imágenes de referencia en total. Reduce las imágenes vinculadas a las etiquetas."</string>
     <string name="ui_e1c8b681" formatted="false">"Usa hasta 12 cuadros por composición."</string>
     <string name="ui_e2077221" formatted="false">"Tipos de fragmentos"</string>
     <string name="ui_e20977ef" formatted="false">"Normales"</string>
+    <string name="ui_e209e4c0" formatted="false">"Contexto"</string>
     <string name="ui_e22451b" formatted="false">" publicación"</string>
     <string name="ui_e2399631" formatted="false">"Este workflow no ofrece generación con cuadros."</string>
+    <string name="ui_e292557b" formatted="false">"Personajes, capítulos y continuidad."</string>
     <string name="ui_e2a3a84" formatted="false">"Opciones no disponibles en este servidor."</string>
     <string name="ui_e2fc9b20" formatted="false">"Selección lista. Más toques refinan el recorte."</string>
     <string name="ui_e337cb7b" formatted="false">"Elimina el personaje y su portada. Las generaciones anteriores se conservan."</string>
     <string name="ui_e33bb88a" formatted="false">"Buscando LoRAs instalados…"</string>
     <string name="ui_e3af4f37" formatted="false">"No se pudo eliminar: "</string>
     <string name="ui_e3da54a7" formatted="false">"No hay ninguna generación en curso o en espera."</string>
+    <string name="ui_e3e85a42" formatted="false">"La identidad del escritorio no coincide. Genera otro código QR y comprueba el equipo."</string>
     <string name="ui_e49ec82e" formatted="false">"Cadena de Desktop inesperada"</string>
     <string name="ui_e4f24dc9" formatted="false">"Importando imágenes…"</string>
     <string name="ui_e51b4203" formatted="false">"Volver a abrir la bóveda"</string>
     <string name="ui_e5495992" formatted="false">"Eliminar "</string>
     <string name="ui_e59e9dbd" formatted="false">"composición"</string>
+    <string name="ui_e5b90630" formatted="false">"Opciones del texto"</string>
     <string name="ui_e5cd05e2" formatted="false">"Error al enviar la referencia (HTTP "</string>
     <string name="ui_e5ed6f68" formatted="false">"Seleccionar objeto"</string>
     <string name="ui_e6fa191d" formatted="false">"Renombrar"</string>
     <string name="ui_e70ac29d" formatted="false">"Memoria de GPU"</string>
+    <string name="ui_e72d6988" formatted="false">"Editar pasaje"</string>
     <string name="ui_e75971d7" formatted="false">" confirmados. Comprueba las versiones antes de repetir."</string>
     <string name="ui_e7925c5" formatted="false">"Biblioteca no disponible. Datos preservados."</string>
     <string name="ui_e7d256b3" formatted="false">"La intensidad debe estar entre -20 y 20."</string>
+    <string name="ui_e7dc7065" formatted="false">"Seguir el tono de tu petición"</string>
     <string name="ui_e8db97eb" formatted="false">"Describe lo que quieres crear…"</string>
     <string name="ui_e90f4e73" formatted="false">"Sustituir mapa"</string>
     <string name="ui_e9b5e903" formatted="false">" proyecto"</string>
     <string name="ui_e9ca22da" formatted="false">"Edición de imagen"</string>
+    <string name="ui_e9ce423d" formatted="false">"¿Qué quieres ajustar en el prompt?"</string>
     <string name="ui_e9d9ce4c" formatted="false">"Primero añade una imagen o un vídeo a la galería."</string>
+    <string name="ui_e9fafe94" formatted="false">"Capítulos"</string>
     <string name="ui_ea109329" formatted="false">"Añade al menos un mapa."</string>
     <string name="ui_ea32483" formatted="false">" enviados"</string>
     <string name="ui_ea553daa" formatted="false">"Ajustar corte para extensión"</string>
@@ -1076,6 +1262,7 @@
     <string name="ui_ef7bf896" formatted="false">"Usa de 1 a 60 caracteres."</string>
     <string name="ui_efaaae1a" formatted="false">", seleccionada"</string>
     <string name="ui_efaaae28" formatted="false">", seleccionado"</string>
+    <string name="ui_f016dbd3" formatted="false">"Escritorio emparejado · ComfyUI no disponible"</string>
     <string name="ui_f09e2d0f" formatted="false">"Reproducir video"</string>
     <string name="ui_f0dbc774" formatted="false">"Abrir Tailscale"</string>
     <string name="ui_f169c8d6" formatted="false">"Error al listar LoRAs. Comprueba la conexión."</string>
@@ -1086,6 +1273,7 @@
     <string name="ui_f2c0958e" formatted="false">"Describe el cambio en el video."</string>
     <string name="ui_f37b82e4" formatted="false">"Upscale H3 no disponible en este perfil: aún no hay workflow validado para "</string>
     <string name="ui_f3adc3f5" formatted="false">"Conexión restablecida. Comprobando resultados…"</string>
+    <string name="ui_f3c6a516" formatted="false">"Seleccionar imágenes y vídeos"</string>
     <string name="ui_f3dd0a4b" formatted="false">"Prompter sin me gusta"</string>
     <string name="ui_f41728e9" formatted="false">"Cuadros editables"</string>
     <string name="ui_f42617af" formatted="false">"Imagen protegida"</string>
@@ -1100,9 +1288,13 @@
     <string name="ui_f563b864" formatted="false">"Prompter borrado. Pruebas guardadas conservadas."</string>
     <string name="ui_f5a25ed5" formatted="false">"Tu descripción y el complemento visual."</string>
     <string name="ui_f614cdac" formatted="false">"La restauración anterior debe completarse al volver a abrir."</string>
+    <string name="ui_f61a457c" formatted="false">"El modelo elegido ya no está disponible. Elige otro."</string>
     <string name="ui_f63de10f" formatted="false">"Servidor sin salida de descripción visual."</string>
     <string name="ui_f6426983" formatted="false">"Generando video…"</string>
+    <string name="ui_f656194c" formatted="false">"La escena actual supera el contexto. Divide la escena o actualiza su resumen."</string>
     <string name="ui_f6926171" formatted="false">"Configurar LoRAs"</string>
+    <string name="ui_f75cddce" formatted="false">"Ver original"</string>
+    <string name="ui_f778e284" formatted="false">"El texto no se completó."</string>
     <string name="ui_f78108ec" formatted="false">"¿Limpiar feed de Prompter?"</string>
     <string name="ui_f7841df" formatted="false">"Añade imágenes para crear RefMod."</string>
     <string name="ui_f78e574" formatted="false">"Nombre del estilo"</string>
@@ -1113,10 +1305,12 @@
     <string name="ui_f8f3fdd8" formatted="false">"Seed debe ser positiva."</string>
     <string name="ui_f9339523" formatted="false">"Marcador de bóveda no válido."</string>
     <string name="ui_f94eeba" formatted="false">"Enviando a ComfyUI..."</string>
+    <string name="ui_f9bc2cb2" formatted="false">"Prompts para imágenes, vídeo e IA."</string>
     <string name="ui_f9cae684" formatted="false">"Eliminar imagen"</string>
     <string name="ui_f9e93" formatted="false">" GB."</string>
     <string name="ui_fa07de43" formatted="false">"Fragmentos de audio"</string>
     <string name="ui_fa69cfba" formatted="false">"Falta la imagen del mapa de control"</string>
+    <string name="ui_fab2d9ae" formatted="false">"Texto libre"</string>
     <string name="ui_fb261461" formatted="false">"Usar portadas falsas"</string>
     <string name="ui_fb408a71" formatted="false">"Edición de video enviada. Sigue el progreso en versiones."</string>
     <string name="ui_fb5fe2ec" formatted="false">"Nuevo estilo"</string>
@@ -1138,6 +1332,8 @@
     <string name="ui_fe92ca8b" formatted="false">"El workflow actual no acepta imágenes. Usa Klein para crear con hasta tres referencias."</string>
     <string name="ui_feb006aa" formatted="false">"Cargando registro…"</string>
     <string name="ui_fef3d9b9" formatted="false">"Expansión no válida."</string>
+    <string name="ui_ff0d9d84" formatted="false">"Historial de textos"</string>
+    <string name="ui_ff15817" formatted="false">"Revisa nombres, acontecimientos y quién sabe qué antes de guardar. Editar la escena invalida este resumen."</string>
     <string name="ui_ff42935f" formatted="false">"Cola y terminal"</string>
     <string name="ui_ff6374b7" formatted="false">"Registro de eliminaciones no disponible. Archivos preservados."</string>
     <string name="ui_ffb0ef0e" formatted="false">"Portada de "</string>

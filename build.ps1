@@ -1,11 +1,12 @@
 [CmdletBinding()]
-param()
+param([switch]$ColabPreview)
 
 $ErrorActionPreference = "Stop"
 
 $ModuleDir = $PSScriptRoot
 $SourceDir = Join-Path $ModuleDir "app\src\main"
 $BuildDir = Join-Path $ModuleDir "build"
+if ($ColabPreview) { $BuildDir = Join-Path $ModuleDir "build-colab" }
 $SigningDir = Join-Path $ModuleDir ".debug"
 $ClassesDir = Join-Path $BuildDir "classes"
 $DexDir = Join-Path $BuildDir "dex"
@@ -50,7 +51,7 @@ foreach ($RequiredTool in @($AndroidJar, $Aapt2, $Aapt, $D8, $ZipAlign, $ApkSign
 
 if (Test-Path -LiteralPath $BuildDir) {
     $ResolvedBuildDir = (Resolve-Path -LiteralPath $BuildDir).Path
-    $ExpectedBuildDir = [System.IO.Path]::GetFullPath((Join-Path $ModuleDir "build"))
+    $ExpectedBuildDir = [System.IO.Path]::GetFullPath($BuildDir)
     if ($ResolvedBuildDir -ne $ExpectedBuildDir) {
         throw "Refusing to clean unexpected build directory: $ResolvedBuildDir"
     }
@@ -78,11 +79,17 @@ $UnsignedApk = Join-Path $BuildDir "app-unsigned-unaligned.apk"
 $AlignedApk = Join-Path $BuildDir "app-unsigned-aligned.apk"
 $OutputApk = Join-Path $BuildDir "bwdacc-commercial-debug.apk"
 $Manifest = Join-Path $SourceDir "AndroidManifest.xml"
+if ($ColabPreview) {
+    $OutputApk = Join-Path $BuildDir "bwdacc-colab-preview.apk"
+    $manifestText = [IO.File]::ReadAllText($Manifest).Replace('package="com.leal.bwdacc.commercial"', 'package="com.leal.bwdacc.colabpreview"').Replace('android:label="bwdacc dev"', 'android:label="bwdacc Colab"')
+    $Manifest = Join-Path $BuildDir "AndroidManifest.xml"
+    [IO.File]::WriteAllText($Manifest, $manifestText)
+}
 
 $Resources = Join-Path $BuildDir "resources.zip"
 & $Aapt2 compile --dir (Join-Path $SourceDir "res") -o $Resources
 if ($LASTEXITCODE -ne 0) { throw "aapt2 resource compilation failed with exit code $LASTEXITCODE" }
-& $Aapt2 link --manifest $Manifest -I $AndroidJar $Resources --min-sdk-version 26 --target-sdk-version 36 --version-code 19 --version-name "0.11.7-dev" -o $UnsignedApk
+& $Aapt2 link --manifest $Manifest -I $AndroidJar $Resources --min-sdk-version 26 --target-sdk-version 36 --version-code 37 --version-name "0.20.0-dev" -o $UnsignedApk
 if ($LASTEXITCODE -ne 0) { throw "aapt2 failed with exit code $LASTEXITCODE" }
 
 Push-Location $DexDir

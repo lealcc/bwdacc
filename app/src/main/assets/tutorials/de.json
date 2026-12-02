@@ -60,7 +60,7 @@
       "summary": "Prompts, Workflows, Seitenverhältnisse und Stapel.",
       "steps": [
         "Tippe zum Schreiben auf das kompakte Prompt-Feld. Unter Bild/Video wählst du Workflow, Seitenverhältnis, Auflösung und Anzahl, soweit verfügbar.",
-        "Importiere unter + › Bilder bis zu drei Bilder. Sie erscheinen in der Galerie und bei Unterstützung als Referenzen. Bibliothek nutzt gespeicherte Bilder.",
+        "Importiere unter + › Bilder bis zu drei Bilder. Sie erscheinen in Vault und bei Unterstützung als Referenzen. Bibliothek nutzt gespeicherte Bilder.",
         "Tippe zum Generieren auf den Pfeil. Warteschlange und Fortschritt erscheinen in der App; die Dauer hängt von PC, Modell und Einstellungen ab. Die Warteschlange findest du unter Einstellungen › Verbindung."
       ],
       "id": "create",
@@ -138,19 +138,19 @@
       "summary": "Testen, verfeinern und Favoriten behalten.",
       "steps": [
         "Öffne Prompter im oberen Menü. Der Prompt bleibt nach der Generierung zum Weiterarbeiten erhalten.",
-        "Tippe doppelt auf ein Medium oder nutze das Herz zum Speichern. Es erscheint dann im Feed und in der Galerie.",
+        "Tippe doppelt auf ein Medium oder nutze das Herz zum Speichern. Es erscheint dann im Feed und in Vault.",
         "Ungespeicherte Generierungen verfallen nach 24 Stunden in der App. Prompter leeren entfernt temporäre Tests; ComfyUI-Dateien bleiben erhalten."
       ],
       "id": "prompter",
       "icon": "flask"
     },
     {
-      "title": "Galerie, Feed und Projekte",
+      "title": "Vault, Feed und Projekte",
       "summary": "Kreationen finden und organisieren.",
       "steps": [
-        "Das obere Menü wechselt zwischen Feed, Galerie, Prompter, Projekten und Fragmenten. Galerie ist deine Sammlung, Feed zeigt deine Beiträge.",
+        "Vault zeigt Bilder, Videos und Texte in einem Raster. Tippe auf eine Karte, um das jeweilige Ergebnis zu öffnen.",
         "Erstelle ein Projekt, wähle ein Titelbild und füge Medien über deren Menü hinzu. Projekte lassen sich umbenennen.",
-        "Löschen in der Galerie entfernt Medien aus allen App-Bereichen. Mit Mehrfachauswahl löschst du mehrere Elemente. Prüfe vorher die Bestätigung."
+        "Löschen in Vault entfernt Medien aus allen App-Bereichen. Mit Mehrfachauswahl löschst du mehrere Elemente. Prüfe vorher die Bestätigung."
       ],
       "id": "library",
       "icon": "grid"

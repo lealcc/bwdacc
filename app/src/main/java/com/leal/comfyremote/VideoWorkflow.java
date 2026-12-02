@@ -6,6 +6,42 @@ import java.util.*;
 /** H3 text/image/keyframe modes share one graph; input roles are explicit. */
 final class VideoWorkflow {
     static final String STANDARD="MiniMax H3", TURBO="MiniMax H3 Turbo";
+    static final int MAX_PICTURES = 9;
+    static int capacity(boolean firstLast){return firstLast ? 2 : MAX_PICTURES;}
+    static boolean usesReferenceModel(int images,boolean firstLast,boolean visualTags){
+        return !firstLast && (images > 1 || (images == 0 && visualTags));
+    }
+
+    static void useReferenceModel(JSONObject graph,JSONObject reference,boolean turbo) throws Exception {
+        JSONObject oldLoader=graph.optJSONObject("21");
+        for(String id:new String[]{"4","19","20","21"})graph.put(id,new JSONObject(reference.getJSONObject(id).toString()));
+        JSONObject loader=graph.getJSONObject("21").getJSONObject("inputs");
+        loader.getJSONObject("lora_1").put("on",turbo);
+        if(oldLoader!=null){
+            JSONObject old=oldLoader.getJSONObject("inputs");
+            int slot=2;
+            for(Iterator<String> keys=old.keys();keys.hasNext();){
+                JSONObject value=old.optJSONObject(keys.next());
+                if(value!=null&&LoraSupport.matches(value.optString("lora"),"h3"))loader.put("lora_"+slot++,value);
+            }
+        }
+        JSONObject node=graph.getJSONObject("8");
+        node.put("class_type","MiniMaxH3ReferenceToVideo");
+        node.getJSONObject("inputs").put("clip",new JSONArray().put("21").put(1)).put("ref_image_size","match");
+        for(String id:new String[]{"11","12"})graph.getJSONObject(id).getJSONObject("inputs").put("model",ReferenceSupport.link("21"));
+    }
+
+    static String referencePrompt(String text,int pictures){
+        if(text.trim().startsWith("subject_definitions:")&&text.contains("detailed_description:"))return text.trim();
+        StringBuilder roles = new StringBuilder();
+        for(int i=1;i<=pictures;i++)roles.append("<Picture ").append(i).append("> is visual reference ").append(i).append(". ");
+        return "subject_definitions: "+roles+"Use the subjects and attributes requested from each reference."
+            +"\n\nsummary: "+text.trim()
+            +"\n\nretention_analysis: Preserve the requested visual attributes while allowing movement and new framing."
+            +"\n\ndetailed_description: [Shot 1] Follow the requested action and camera direction in one continuous shot unless cuts are requested."
+            +"\n\noverall_soundscape: Follow requested sound and dialogue. Otherwise use natural ambience without speech."
+            +"\n\nnon_diegetic_music: N/A unless requested.";
+    }
     static boolean matches(JSONObject graph){return ReferenceSupport.type(graph,"8","MiniMaxH3ImageToVideo");}
     static boolean turbo(JSONObject graph){
         if(!matches(graph))return false;
@@ -27,15 +63,24 @@ final class VideoWorkflow {
         return alignment+body;
     }
     static void prepare(JSONObject graph,List<String> images,boolean firstLast,String text,String ratio,double megapixels,int refWidth,int refHeight,int seconds,long seed)throws Exception {
-        if(!matches(graph))throw new IllegalArgumentException(UiLanguage.t("Workflow de vídeo incompatível."));
+        boolean references=ReferenceBindings.ref2va(graph);
+        if(!matches(graph)&&!references)throw new IllegalArgumentException(UiLanguage.t("Workflow de vídeo incompatível."));
         if(firstLast&&images.size()!=2)throw new IllegalArgumentException(UiLanguage.t("Adicione o quadro inicial e o quadro final."));
-        if(!firstLast&&images.size()>1)throw new IllegalArgumentException(UiLanguage.t("Ative First/Last Frame para usar dois quadros."));
+        if(images.size()>capacity(firstLast)||references&&firstLast||!references&&!firstLast&&images.size()>1)
+            throw new IllegalArgumentException(UiLanguage.t("Referências excedem o limite do workflow."));
         int frameCount=frames(seconds);
         int[] size=GenerationOptions.videoDimensions(images.isEmpty()&&"Original".equals(ratio)?"16:9":ratio,megapixels,refWidth,refHeight);
         JSONObject input=graph.getJSONObject("8").getJSONObject("inputs");input.remove("first_frame");input.remove("last_frame");
         for(String id:new String[]{"1","2","3","momentos_last_frame"})graph.remove(id);
-        input.put("width",size[0]).put("height",size[1]).put("length",frameCount).put("prompt",prompt(text,images.size(),firstLast,frameCount));
-        if(!images.isEmpty()){
+        input.put("width",size[0]).put("height",size[1]).put("length",frameCount);
+        input.put("prompt",references?referencePrompt(text,images.size()):prompt(text,images.size(),firstLast,frameCount));
+        if(references){
+            for(int i=0;i<MAX_PICTURES;i++){
+                input.remove("ref_images.ref_image_"+i);
+                graph.remove("momentos_preset_image_"+i);
+            }
+            ReferenceBindings.bindH3Pictures(graph,images);
+        }else if(!images.isEmpty()){
             graph.put("1",ReferenceSupport.node("LoadImage",new JSONObject().put("image",images.get(0))));
             graph.put("2",ReferenceSupport.node("ImageScaleToTotalPixels",new JSONObject().put("image",ReferenceSupport.link("1")).put("upscale_method","lanczos").put("megapixels",megapixels).put("resolution_steps",32)));
             input.put("first_frame",ReferenceSupport.link("2"));

@@ -87,7 +87,13 @@ final class GenerationRecipe {
         List<String> result=new ArrayList<>();
         if(graph.has("momentos_extend_source"))result.add(graph.getJSONObject("momentos_extend_source").getJSONObject("inputs").getString("video"));
         if(videoEdit&&graph.has("source_video"))result.add(graph.getJSONObject("source_video").getJSONObject("inputs").getString("video"));
-        if(VideoWorkflow.matches(graph)){
+        if(ReferenceBindings.ref2va(graph)&&!videoEdit){
+            JSONObject inputs=graph.getJSONObject("8").getJSONObject("inputs");
+            for(int i=0;inputs.has("ref_images.ref_image_"+i);i++){
+                String id=inputs.getJSONArray("ref_images.ref_image_"+i).getString(0);
+                result.add(graph.getJSONObject(id).getJSONObject("inputs").getString("image"));
+            }
+        }else if(VideoWorkflow.matches(graph)){
             if(graph.has("1"))result.add(graph.getJSONObject("1").getJSONObject("inputs").getString("image"));
             if(graph.has("momentos_last_frame"))result.add(graph.getJSONObject("momentos_last_frame").getJSONObject("inputs").getString("image"));
         }else for(String id:ReferenceSupport.inputs(graph))result.add(graph.getJSONObject(id).getJSONObject("inputs").getString("image"));

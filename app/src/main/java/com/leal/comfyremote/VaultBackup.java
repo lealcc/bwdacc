@@ -25,7 +25,7 @@ final class VaultBackup {
     private static final int BLOCK=65536,MAX_FILES=20000,MAX_JOURNAL=16_000_000;
     private static final long MAX_FILE=1024L*1024*1024,MAX_TOTAL=64L*1024*1024*1024;
     private static final Set<String> ROOT_FILES=new HashSet<>(Arrays.asList(
-        "preferences.vault","migration.vault","feed.json","deleted-generations.json","reuse-inputs.json","workflow.json"));
+        "preferences.vault","migration.vault","feed.json","deleted-generations.json","reuse-inputs.json","workflow.json","text-studio.json"));
     interface Progress{void update(long bytes,int files);}
     private static void canceled()throws IOException{if(Thread.currentThread().isInterrupted())throw new InterruptedIOException(UiLanguage.t("Operação cancelada."));}
 

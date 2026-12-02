@@ -27,7 +27,12 @@ final class DesktopConnection {
         final String endpoint,pin,token,id,relay,relayKey;
         final boolean permanent;
         final SSLSocketFactory sockets;
+        final ColabSession colab;
         private RemoteTunnel tunnel;
+        Record(ColabSession session) {
+            colab=session; endpoint=session.origin(); pin=token=id=relay=relayKey="";
+            permanent=false; sockets=null;
+        }
         Record(String endpoint,String pin,String token,String id)throws Exception {
             this(endpoint,pin,token,id,"","");
         }
@@ -38,9 +43,9 @@ final class DesktopConnection {
             if(!relay.isEmpty()){RemoteTunnel.validate(relay,relayKey,permanent);if(!endpoint.equals(remoteOrigin(pin)))throw new IOException(UiLanguage.t("Destino remoto inválido."));}
             else{validateEndpoint(endpoint);if(!relayKey.isEmpty()||permanent)throw new IOException(UiLanguage.t("Credencial remota inválida."));}
             if(!pin.matches("[0-9a-f]{64}")||!token.matches("[A-Za-z0-9_-]{43}")||!id.matches("[0-9a-f]{32}"))throw new IOException(UiLanguage.t("Credencial inválida. Pareie novamente."));
-            this.endpoint=endpoint;this.pin=pin;this.token=token;this.id=id;this.relay=relay;this.relayKey=relayKey;this.permanent=permanent;this.sockets=pinned(pin);
+            this.endpoint=endpoint;this.pin=pin;this.token=token;this.id=id;this.relay=relay;this.relayKey=relayKey;this.permanent=permanent;this.sockets=pinned(pin);this.colab=null;
         }
-        JSONObject json()throws Exception{return new JSONObject().put("endpoint",endpoint).put("pin",pin).put("token",token).put("id",id).put("relay",relay).put("relayKey",relayKey).put("permanent",permanent);}
+        JSONObject json()throws Exception{if(colab!=null)return new JSONObject().put("colab",colab.json());return new JSONObject().put("endpoint",endpoint).put("pin",pin).put("token",token).put("id",id).put("relay",relay).put("relayKey",relayKey).put("permanent",permanent);}
         synchronized String transport()throws Exception{
             if(relay.isEmpty())return endpoint;
             if(tunnel==null||!tunnel.active())tunnel=new RemoteTunnel(relay,relayKey,permanent);
@@ -50,15 +55,19 @@ final class DesktopConnection {
         synchronized SSLSocketFactory transportSockets()throws Exception{transport();return tunnel==null?sockets:tunnel.sockets(sockets);}
     }
     static synchronized void initialize(Context context) {
-        if(initialized)return;initialized=true;
-        try{AtomicFile file=file(context);if(!file.getBaseFile().exists())return;
-            if(file.getBaseFile().length()>16384)throw new IOException(UiLanguage.t("Credencial inválida."));
-            byte[] value=file.readFully();if(value.length<30||value[0]!=1)throw new IOException(UiLanguage.t("Credencial inválida."));
-            Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Arrays.copyOfRange(value,1,13)));cipher.updateAAD(AAD);
-            byte[] clear=cipher.doFinal(value,13,value.length-13);
-            try{JSONObject json=new JSONObject(new String(clear,StandardCharsets.UTF_8));current=new Record(json.getString("endpoint"),json.getString("pin"),json.getString("token"),json.getString("id"),json.optString("relay",""),json.optString("relayKey",""),json.optBoolean("permanent",false));}
-            finally{Arrays.fill(clear,(byte)0);}
-        }catch(Exception unavailable){current=null;}
+        if(initialized)return;
+        try{current=readSaved(context);initialized=true;}
+        catch(FileNotFoundException absent){current=null;initialized=true;}
+        catch(Exception unavailable){current=null;} // Retry on resume if the Keystore was locked.
+    }
+    private static Record readSaved(Context context)throws Exception {
+        AtomicFile file=file(context);
+        if(file.getBaseFile().length()>16384)throw new IOException(UiLanguage.t("Credencial inválida."));
+        byte[] value=file.readFully();if(value.length<30||value[0]!=1)throw new IOException(UiLanguage.t("Credencial inválida."));
+        Cipher cipher=Cipher.getInstance("AES/GCM/NoPadding");cipher.init(Cipher.DECRYPT_MODE,key(false),new GCMParameterSpec(128,Arrays.copyOfRange(value,1,13)));cipher.updateAAD(AAD);
+        byte[] clear=cipher.doFinal(value,13,value.length-13);
+        try{JSONObject json=new JSONObject(new String(clear,StandardCharsets.UTF_8));return json.has("colab")?new Record(new ColabSession(context,json.getJSONObject("colab"))):new Record(json.getString("endpoint"),json.getString("pin"),json.getString("token"),json.getString("id"),json.optString("relay",""),json.optString("relayKey",""),json.optBoolean("permanent",false));}
+        finally{Arrays.fill(clear,(byte)0);}
     }
     private static SecretKey key(boolean create)throws Exception {
         KeyStore store=KeyStore.getInstance("AndroidKeyStore");store.load(null);
@@ -77,11 +86,23 @@ final class DesktopConnection {
         AtomicFile file=file(context);FileOutputStream output=null;
         try{output=file.startWrite();output.write(1);output.write(cipher.getIV());output.write(sealed);file.finishWrite(output);}
         catch(Exception e){if(output!=null)file.failWrite(output);throw e;}
-        Record old=current;current=record;initialized=true;if(old!=null&&old!=record)old.close();
+        Record saved=readSaved(context);
+        boolean persisted=record.colab==null ? saved.colab==null && record.id.equals(saved.id) && record.token.equals(saved.token)
+                : saved.colab!=null && record.colab.session.equals(saved.colab.session) && record.colab.token.equals(saved.colab.token);
+        if(!persisted)throw new IOException(UiLanguage.t("Pareamento indisponível."));
+        Record old=current;current=record;initialized=true;
+        if(old!=null&&old!=record){
+            old.close();
+            if(old.colab!=null && (record.colab==null || !java.util.Objects.equals(old.colab.document,record.colab.document)))
+                old.colab.releaseDocument();
+        }
     }
-    static synchronized void forget(Context context){file(context).delete();Record old=current;current=null;initialized=true;if(old!=null)old.close();}
+    static synchronized void forget(Context context){file(context).delete();Record old=current;current=null;initialized=true;if(old!=null){old.close();if(old.colab!=null)old.colab.releaseDocument();}}
     static String endpoint(Context context){initialize(context);return current==null?"":current.endpoint;}
-    static String description(Context context){initialize(context);return current==null?"Nenhum Desktop pareado":current.relay.isEmpty()?(isTailscaleEndpoint(current.endpoint)?"Conexão privada · Tailscale":"Conexão local · mesma rede"):"Conexão antiga · pareie por LAN ou Tailscale";}
+    static synchronized String deviceId(Context context){initialize(context);return current==null?"":current.colab==null?current.id:current.colab.session;}
+    static synchronized ColabSession colab(Context context){initialize(context);return current==null?null:current.colab;}
+    static boolean isColab(Context context){initialize(context);Record record=current;return record!=null&&record.colab!=null;}
+    static String description(Context context){initialize(context);if(isColab(context))return "Google Colab · "+current.colab.packName;return current==null?"Nenhum Desktop pareado":current.relay.isEmpty()?(isTailscaleEndpoint(current.endpoint)?"Conexão privada · Tailscale":"Conexão local · mesma rede"):"Conexão antiga · pareie por LAN ou Tailscale";}
     static boolean isTailscaleEndpoint(String endpoint){try{String[] b=new URL(endpoint).getHost().split("\\.");return b.length==4&&Integer.parseInt(b[0])==100&&Integer.parseInt(b[1])>=64&&Integer.parseInt(b[1])<=127;}catch(Exception ignored){return false;}}
     private static String remoteOrigin(String pin){return "https://"+pin.substring(0,32)+"."+pin.substring(32)+".desktop.bwdacc.invalid";}
     private static Record require(Context context,String address)throws Exception {
@@ -94,7 +115,9 @@ final class DesktopConnection {
         return record;
     }
     static HttpURLConnection open(Context context,String address)throws Exception {
-        Record record=require(context,address);HttpsURLConnection connection=(HttpsURLConnection)new URL(mapped(record,address)).openConnection(Proxy.NO_PROXY);
+        Record record=require(context,address);
+        if(record.colab!=null)return new ColabRequest(record.colab,new URL(address));
+        HttpsURLConnection connection=(HttpsURLConnection)new URL(mapped(record,address)).openConnection(Proxy.NO_PROXY);
         connection.setSSLSocketFactory(record.transportSockets());connection.setInstanceFollowRedirects(false);
         connection.setRequestProperty("Authorization","Bearer "+record.token);connection.setUseCaches(false);return connection;
     }
@@ -131,6 +154,10 @@ final class DesktopConnection {
         SSLContext tls=SSLContext.getInstance("TLS");tls.init(null,new TrustManager[]{trust},null);return tls.getSocketFactory();
     }
     static Record pair(Context context,String code,String deviceName)throws Exception {
+        return pair(context,code,deviceName,new android.os.CancellationSignal());
+    }
+    static Record pair(Context context,String code,String deviceName,android.os.CancellationSignal attempt)throws Exception {
+        attempt.throwIfCanceled();
         if(code.length()>2048)throw new IOException(UiLanguage.t("Código inválido."));
         Uri uri=Uri.parse(code.trim());
         if(!"bwdacc".equals(uri.getScheme())||!"pair".equals(uri.getAuthority())||uri.getFragment()!=null||!(uri.getPath()==null||uri.getPath().isEmpty()))throw new IOException(UiLanguage.t("Use o QR do bwdacc Desktop."));
@@ -160,7 +187,9 @@ final class DesktopConnection {
             ByteArrayOutputStream buffer=new ByteArrayOutputStream();try(InputStream in=connection.getInputStream()){byte[] chunk=new byte[1024];int n;while((n=in.read(chunk))!=-1){if(buffer.size()+n>8192)throw new IOException(UiLanguage.t("Resposta inválida."));buffer.write(chunk,0,n);}}
             JSONObject json=new JSONObject(new String(buffer.toByteArray(),StandardCharsets.UTF_8));
             if(!pin.equals(json.getString("desktopPin")))throw new IOException(UiLanguage.t("Identidade divergente."));
-            Record record=new Record(remote?remoteOrigin(pin):endpoint,pin,json.getString("token"),json.getString("deviceId"),relay,relayKey,permanent);save(context,record);return record;
+            Record record=new Record(remote?remoteOrigin(pin):endpoint,pin,json.getString("token"),json.getString("deviceId"),relay,relayKey,permanent);
+            synchronized(attempt){attempt.throwIfCanceled();save(context,record);}
+            return record;
         }finally{connection.disconnect();if(temporary!=null)temporary.close();}
     }
 }

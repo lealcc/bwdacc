@@ -5,7 +5,9 @@ import java.util.*;
 
 /** Builds a local prompt-rewriting branch before the model's positive conditioning. */
 final class PromptAgent {
-    static final String MODEL="Qwen 3.8 27B";
+    static final String MODEL="Bonsai 2.5 27B Uncensored";
+    static final String MODEL_FILE="Ternary-Bonsai-2.5-27B-Uncensored-PTQ1_0-mtp.gguf";
+    static final String PROJECTOR_FILE="Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf";
     static final String LLM="momentos_agent_llm", SYSTEM="momentos_agent_system", PREVIEW="momentos_agent_preview", REQUEST="momentos_agent_request", GATE="momentos_agent_gate";
     static boolean moss(JSONObject graph){return ReferenceSupport.type(graph,"18:11","TextGenerate")&&ReferenceSupport.type(graph,"18:16","ComfySwitchNode")&&graph.has("18:17");}
     static String[] target(JSONObject graph){
@@ -29,19 +31,33 @@ final class PromptAgent {
     }
     static boolean enabled(JSONObject graph){return graph!=null&&(graph.has(LLM)||moss(graph)&&graph.optJSONObject("18:16").optJSONObject("inputs").optBoolean("switch"));}
     static boolean requested(JSONObject recipe){JSONObject options=recipe.optJSONObject("options");return options!=null&&options.has("agent")?options.optBoolean("agent"):enabled(recipe.optJSONObject("graph"));}
+    static String modelName(JSONObject node){
+        JSONObject meta=node.optJSONObject("_meta"),inputs=node.optJSONObject("inputs");
+        if(meta!=null&&!meta.optString("agent_model").isEmpty())return meta.optString("agent_model");
+        String path=inputs==null?"":inputs.optString("model_path").replace('\\','/');
+        if(path.endsWith(MODEL_FILE))return MODEL;
+        if(path.endsWith("RVN-Q4_K_M-multilingual-vision.gguf"))return "Qwen 3.8 27B Heretic";
+        if(path.endsWith("Qwen3.8-27B-UD-Q4_K_XL.gguf"))return "Qwen 3.8 27B";
+        return path.isEmpty()?UiLanguage.t("Agente"):path.substring(path.lastIndexOf('/')+1).replaceFirst("\\.gguf$","");
+    }
     static JSONObject profile(JSONObject schema,boolean nsfw)throws Exception{
         if(!schema.has("MomentosPromptGuard")||!schema.has("LlamaServerVisionCaption")||!schema.has("UnloadAllModels")||!schema.has("PreviewAny")||!schema.has("PrimitiveStringMultiline")||!schema.has("StringReplace"))throw new IllegalArgumentException(UiLanguage.t("Servidor sem os nodes locais do Agente."));
         JSONObject defaults=ReferenceGraphs.defaults(schema,"LlamaServerVisionCaption"),required=schema.getJSONObject("LlamaServerVisionCaption").getJSONObject("input").getJSONObject("required");
         String model="",projection="";
         JSONArray models=required.getJSONArray("model_path").getJSONArray(0),projections=required.getJSONArray("mmproj_path").getJSONArray(0);
-        String suffix=nsfw?"RVN-Q4_K_M-multilingual-vision.gguf":"Qwen3.8-27B-UD-Q4_K_XL.gguf";
-        for(int i=0;i<models.length();i++){String path=models.getString(i).replace('\\','/');if(path.endsWith("/"+suffix))model=models.getString(i);}
+        for(int i=0;i<models.length();i++){String path=models.getString(i).replace('\\','/');if(path.endsWith("/models/"+MODEL_FILE))model=models.getString(i);}
         String folder=model.replace('\\','/');int slash=folder.lastIndexOf('/');folder=slash<0?"":folder.substring(0,slash+1);
-        for(int i=0;i<projections.length();i++)if(projections.getString(i).replace('\\','/').startsWith(folder)&&!folder.isEmpty())projection=projections.getString(i);
-        if(model.isEmpty()||projection.isEmpty())throw new IllegalArgumentException(UiLanguage.t("Modelo do Agente ")+(nsfw?UiLanguage.t("NSFW (Qwen 3.8 Heretic)"):UiLanguage.t("SFW (Qwen 3.8)"))+UiLanguage.t(" indisponível no servidor. Desative Agente para usar o workflow normal."));
+        for(int i=0;i<projections.length();i++)if(projections.getString(i).replace('\\','/').equals(folder+PROJECTOR_FILE)&&!folder.isEmpty())projection=projections.getString(i);
+        if(model.isEmpty()||projection.isEmpty())throw new IllegalArgumentException(UiLanguage.t("Modelo do Agente ")+MODEL+UiLanguage.t(" indisponível no servidor. Desative Agente para usar o workflow normal."));
+        // The installed bundle keeps its compatible PrismML runtime next to models/.
+        // A server-side catalog alias can expose the bundle without copying weights.
+        // The ordinary VLM and standalone chat retain their own runtime and port.
+        String runtime=folder.substring(0,folder.length()-"models/".length())+"runtime-2.5/llama-server.exe";
         return defaults.put("model_path",model).put("mmproj_path",projection).put("max_tokens",1200).put("temperature",.25).put("top_p",.9).put("top_k",40).put("min_p",.05)
-            .put("ctx_size",8192).put("seed",0).put("disable_thinking",true).put("port",8190).put("keep_server_alive",false).put("force_restart",false)
-            .put("startup_timeout_s",180).put("request_timeout_s",300).put("debug",false).put("extra_server_args","--host 127.0.0.1 --parallel 1 --reasoning off --reasoning-budget 0");
+            .put("ctx_size",8192).put("seed",0).put("disable_thinking",true).put("port",18191).put("keep_server_alive",false).put("force_restart",false)
+            .put("llama_server_path",runtime).put("n_gpu_layers",99).put("threads",8)
+            .put("startup_timeout_s",180).put("request_timeout_s",300).put("debug",false)
+            .put("extra_server_args","--host 127.0.0.1 --parallel 1 --reasoning off --reasoning-budget 0 -fa on -ctk q8_0 -ctv q8_0 --spec-type draft-mtp --spec-draft-n-min 0 --spec-draft-n-max 3 --spec-draft-p-min 0");
     }
     static void apply(JSONObject graph,boolean on,boolean nsfw,String raw,String operation,JSONObject schema)throws Exception{
         String[] target=target(graph);
@@ -63,7 +79,7 @@ final class PromptAgent {
         graph.put(GATE,ReferenceSupport.node("StringReplace",new JSONObject().put("string",ReferenceSupport.link("momentos_agent_release")).put("find",execution).put("replace",ReferenceSupport.link(REQUEST))));
         inputs.put("system_prompt",ReferenceSupport.link(SYSTEM)).put("user_prompt",ReferenceSupport.link(GATE));
         graph.put(LLM,ReferenceSupport.node("LlamaServerVisionCaption",inputs));
-        graph.getJSONObject(LLM).put("_meta",new JSONObject().put("title","Agente · preparar prompt").put("momentos_agent",true).put("profile",nsfw?"NSFW":"SFW").put("target",target[0]).put("key",target[1]));
+        graph.getJSONObject(LLM).put("_meta",new JSONObject().put("title","Agente · preparar prompt").put("momentos_agent",true).put("agent_model",MODEL).put("profile",nsfw?"NSFW":"SFW").put("target",target[0]).put("key",target[1]));
         boolean ref=node.optString("class_type").equals("MiniMaxH3ReferenceToVideo"),h3=node.optString("class_type").startsWith("MiniMaxH3");
         int pictures=ref?keys(in,"ref_images.ref_image_").size():(in.has("first_frame")?1:0)+(in.has("last_frame")?1:0);
         JSONObject guard=new JSONObject().put("text",ReferenceSupport.link(LLM)).put("format",ref?"h3_reference":h3?"h3":"image")

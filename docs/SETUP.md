@@ -5,7 +5,7 @@ commands starts or stops an existing ComfyUI server.
 
 ## 1. Build Android
 
-To install the public development preview directly, [download the signed APK](https://github.com/lealcc/bwdacc/releases/download/linux-v0.8.0-1/bwdacc-android-0.11.7-dev.apk) on your Android device and open it. Follow the build steps below if you want to compile it yourself.
+To install the public development preview directly, [download the signed APK](https://github.com/lealcc/bwdacc/releases/download/android-v0.20.0-dev/bwdacc-dev.apk) on your Android device and open it. Follow the build steps below if you want to compile it yourself.
 
 Install JDK 17 and the Android SDK (Android 36 platform, Build Tools 36 and
 platform-tools). Set `JAVA_HOME` to the JDK directory and `ANDROID_SDK_ROOT`
@@ -88,6 +88,16 @@ it is not a general arbitrary-node installer. See [FRAGMENTS.md](../FRAGMENTS.md
 Lipsync has a separate isolated installer: [LIPSYNC.md](../LIPSYNC.md).
 
 ## 3. Pair the phone
+
+### Colab preview
+
+[Open the notebook](https://colab.research.google.com/github/lealcc/bwdacc/blob/main/desktop/colab/bwdacc.ipynb) for a standalone MOSS test or [build a personal kit](COLAB-CONTA-PROPRIA.md) to pair through your own Google project. The [pack guide](COLAB.md) lists all 13 options. The standard dev APK includes Colab pairing for the preview project's testers. Use a managed session with a positive compute unit balance for app control. Select the same Google account on Android and in the notebook. Each QR or invitation lasts ten minutes and pairs one device. Keep the tab active and release the GPU after saving results.
+
+Android requests read-only Colab access and per-file Drive access. Before writing, it checks the file owner, type and session marker. The reader keeps the Google credential in its own browser origin and passes encrypted requests to the notebook. Images return through the authenticated runtime. Drive may retain encrypted revisions. Each Google tester must be enrolled while the OAuth project is in testing.
+
+For a local integration test, serve the two files in docs/colab on the registered loopback origin http://localhost:8716 and build a test notebook with python desktop/colab/build_notebook.py --local --output PATH. The production origin needs Google OAuth registration and a deployed reader. [Drive per-file permissions](https://developers.google.com/workspace/drive/api/guides/api-specific-auth) · [Colab limitations](https://research.google.com/colaboratory/faq.html)
+
+### Local desktop
 
 Keep the phone and PC on the same private network. In Desktop's Devices page,
 select the PC's private network address, activate the connector and create a
