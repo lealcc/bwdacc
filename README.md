@@ -9,7 +9,7 @@ videos with ComfyUI running on your Windows PC. A compact prompt composer,
 touch-first controls and swipeable versions keep the creative work on the phone;
 your computer runs the models.
 
-**Development preview:** Android 0.11.7-dev / Desktop 0.7.0. This is working
+**Development preview:** Android 0.11.7-dev / Desktop 0.8.0. This is working
 prototype source, not a production or independently security-audited release.
 
 [Watch the 107-second demo](https://lealcc.github.io/bwdacc/) ·
@@ -43,6 +43,12 @@ prototype source, not a production or independently security-audited release.
 Compatibility depends on the selected workflow. Control maps can be extracted
 and stored today; using them as generation conditioning is still pending.
 
+## Desktop connector
+
+The overview shows the ComfyUI engine, GPU and studio folder. Use the top tabs to manage models and LoRAs, pair a phone, or change the environment.
+
+![bwdacc Desktop overview using demo data](docs/assets/desktop-overview.png)
+
 ## Run it
 
 You need an Android 8+ device, Windows x64, and a compatible ComfyUI GPU setup.
@@ -50,7 +56,7 @@ The managed installer currently targets NVIDIA GPUs with at least 8 GB VRAM,
 compute capability 7.5+, and driver 580+. Individual workflows may need 16 or
 24+ GB. Model weights are **not** included in this repository or the APK.
 
-1. Clone this repository and follow [the build instructions](docs/SETUP.md).
+1. Download [bwdacc Desktop for Windows x64](https://github.com/lealcc/bwdacc/releases/tag/desktop-v0.8.0). To build the Android app or compile the connector yourself, follow [the build instructions](docs/SETUP.md).
 2. Open bwdacc Desktop. Choose a separate managed ComfyUI installation, or connect
    your already running local installation.
 3. Pair the Android app using Desktop's temporary QR/code and approve the device.

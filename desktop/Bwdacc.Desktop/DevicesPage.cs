@@ -25,9 +25,9 @@ public partial class MainWindow
     private void BuildDevicesPage()
     {
         if (DevicesPage.Children.Count > 0) { TickDevices(); return; }
-        var connection = new StackPanel(); connection.Children.Add(Label("Seu PC. Seu celular.", 19, false));
+        var connection = new StackPanel(); connection.Children.Add(Label("Rede do conector", 16, false));
         connection.Children.Add(Label("Na mesma rede, use Wi-Fi. Tailscale é opcional para acessar fora de casa."));
-        localAddresses = new ComboBox { HorizontalAlignment = HorizontalAlignment.Left, Width = 460, MaxWidth = 460, Margin = new(0, 12, 0, 14) };
+        localAddresses = new ComboBox { HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 240, MaxWidth = 460, Margin = new(0, 4, 0, 8) };
         connection.Children.Add(localAddresses);
         var actions = new WrapPanel();
         networkButton = new Button { Content = "Ativar conexão", Margin = new(0, 0, 12, 10), Style = (Style)FindResource("Primary") };
@@ -39,7 +39,7 @@ public partial class MainWindow
         actions.Children.Add(networkButton); actions.Children.Add(inviteButton); actions.Children.Add(refreshAddresses); connection.Children.Add(actions);
         networkDetail = Label("Conexão desativada. Nenhum acesso pela rede."); connection.Children.Add(networkDetail); DevicesPage.Children.Add(Card(connection));
 
-        var guide = new StackPanel(); guide.Children.Add(Label("Fora de casa com Tailscale", 19, false));
+        var guide = new StackPanel();
         guide.Children.Add(DesktopVisuals.Step("1", "Conecte os dois aparelhos", "Use sua própria conta Tailscale no computador e no celular."));
         guide.Children.Add(DesktopVisuals.Step("2", "Escolha a rede privada", "Desative a conexão atual neste conector, selecione o endereço Tailscale e ative novamente."));
         guide.Children.Add(DesktopVisuals.Step("3", "Pareie com o novo QR", "Leia o QR no celular e confirme aqui. Mantenha Desktop, ComfyUI e Tailscale abertos para gerar."));
@@ -50,7 +50,7 @@ public partial class MainWindow
         help.Children.Add(Label("Não é necessário usar um nó de saída (exit node). Se a internet do celular parar, confira nó de saída e DNS no Tailscale. No Android, apenas uma VPN pode ficar ativa por vez."));
         help.Children.Add(Label("Se não conectar: confira Tailscale nos dois aparelhos, permissões da sua rede Tailscale e o firewall para o endereço escolhido, porta TCP 8190. Não libere a porta do ComfyUI."));
         guide.Children.Add(new Expander { Header = "Ajuda com a conexão", Foreground = Brush("#A6A6B0"), Content = help, Margin = new(0, 16, 0, 0) });
-        tailscaleGuide = Card(guide);
+        tailscaleGuide = Card(new Expander { Header = "Acesso remoto com Tailscale", Content = guide, Foreground = (Brush)FindResource("Accent") });
         qrPanel = new StackPanel { Visibility = Visibility.Collapsed };
         qr = new Image { Width = 260, Height = 260, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Center };
         qrPanel.Children.Add(new Border { Child = qr, Background = Brushes.White, CornerRadius = new(16), Padding = new(12), HorizontalAlignment = HorizontalAlignment.Left, Margin = new(0, 0, 0, 14) });

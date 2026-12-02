@@ -26,12 +26,13 @@ public partial class MainWindow
         else {
             ShowPage("devices");
             if (tailscaleGuide != null) {
+                if (tailscaleGuide.Child is Expander guide) guide.IsExpanded = setupStep == 3;
                 tailscaleGuide.Visibility = setupStep == 3 ? Visibility.Visible : Visibility.Collapsed;
                 DevicesPage.Children.Remove(tailscaleGuide);
                 if (setupStep == 3) DevicesPage.Children.Insert(0, tailscaleGuide); else DevicesPage.Children.Add(tailscaleGuide);
             }
         }
-        PageTitle.Text = setupStep switch { 1 => "Seu estúdio começa aqui.", 2 => "Agora, seu celular.", _ => "Crie também fora de casa." };
+        PageTitle.Text = setupStep switch { 1 => "Configurar ComfyUI", 2 => "Parear celular", _ => "Acesso remoto" };
         PageSubtitle.Text = setupStep switch { 1 => "Escolha como usar o ComfyUI neste computador.", 2 => "Conecte pelo Wi-Fi, leia o QR e confirme neste PC.", _ => "Tailscale é opcional. Você pode configurar depois." };
         PageScroll.ScrollToTop(); RefreshSetupControls();
     }
@@ -72,7 +73,7 @@ public partial class MainWindow
     {
         settings = settings with { SetupStep = complete ? 0 : setupStep, SetupComplete = complete || settings.SetupComplete }; SaveSettings();
         setupStep = 0; SetupHeader.Visibility = SetupFooter.Visibility = Visibility.Collapsed;
-        if (tailscaleGuide != null) { tailscaleGuide.Visibility = Visibility.Visible; DevicesPage.Children.Remove(tailscaleGuide); DevicesPage.Children.Add(tailscaleGuide); }
+        if (tailscaleGuide != null) { if (tailscaleGuide.Child is Expander guide) guide.IsExpanded = false; tailscaleGuide.Visibility = Visibility.Visible; DevicesPage.Children.Remove(tailscaleGuide); DevicesPage.Children.Add(tailscaleGuide); }
     }
     private Button SetupAction(string title, RoutedEventHandler action, bool primary = false)
     {
@@ -83,15 +84,15 @@ public partial class MainWindow
     private void BuildSetupSource()
     {
         SetupPage.Children.Clear();
-        var choices = new Grid { Margin = new(0, 0, 0, 16) };
+        var choices = new Grid { Margin = new(0, 0, 0, 8) };
         choices.ColumnDefinitions.Add(new()); choices.ColumnDefinitions.Add(new());
         foreach (var (mode, title, detail, column) in new[] {
             ("managed", "Um ComfyUI separado", "Instale o motor e escolha seus modelos. Tudo numa pasta própria.", 0),
             ("external", "Já tenho ComfyUI", "Conecte sua instalação e aproveite os modelos e LoRAs que já tem.", 1) })
         {
             var content = new StackPanel(); content.Children.Add(Label(title, 17, false)); content.Children.Add(Label(detail));
-            var button = new Button { Content = content, Padding = new(18), HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                Background = Brush(sourceChoice == mode ? "#303136" : "#202125"), Margin = new(column == 0 ? 0 : 6, 0, column == 0 ? 6 : 0, 0), IsEnabled = operation == null };
+            var button = new Button { Content = content, Padding = new(12), HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Background = Brush(sourceChoice == mode ? "#37313F" : "#202125"), BorderBrush = Brush(sourceChoice == mode ? "#9A85B5" : "#38393D"), Margin = new(column == 0 ? 0 : 6, 0, column == 0 ? 6 : 0, 0), IsEnabled = operation == null };
             button.Click += (_, _) => { sourceChoice = mode; BuildSetupSource(); RefreshSetupControls(); };
             Grid.SetColumn(button, column); choices.Children.Add(button);
         }

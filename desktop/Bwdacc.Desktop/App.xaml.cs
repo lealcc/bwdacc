@@ -88,14 +88,17 @@ public partial class App : Application
             }
             if (e.Args.FirstOrDefault() == "--render")
             {
-                var window = new MainWindow(true) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000 }; MainWindow = window; window.Show();
+                var window = new MainWindow(true) { ShowActivated = false, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000 };
+                if (e.Args.Contains("--minimum")) { window.Width = window.MinWidth; window.Height = window.MinHeight; }
+                MainWindow = window; window.Show();
                 var page = e.Args.Length > 2 ? e.Args[2] : "overview";
                 await Task.Delay(600); window.ShowPage(page); window.UpdateLayout();
-                var target = window;
-                if (target != window) target.Show(); target.UpdateLayout(); await Task.Delay(100);
-                var bitmap = new RenderTargetBitmap((int)target.ActualWidth, (int)target.ActualHeight, 96, 96, PixelFormats.Pbgra32); bitmap.Render(target);
+                window.UpdateLayout(); await Task.Delay(100);
+                var content = (FrameworkElement)window.Content;
+                var size = new Size(content.ActualWidth + content.Margin.Left + content.Margin.Right, content.ActualHeight + content.Margin.Top + content.Margin.Bottom);
+                var bitmap = new RenderTargetBitmap((int)Math.Ceiling(size.Width), (int)Math.Ceiling(size.Height), 96, 96, PixelFormats.Pbgra32); bitmap.Render(window);
                 var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); using (var output = File.Create(e.Args[1])) encoder.Save(output);
-                if (target != window) target.Close(); window.Close(); Shutdown(0); return;
+                window.Close(); Shutdown(0); return;
             }
             if (e.Args.FirstOrDefault() == "--remove-installed") { DesktopSetup.RemoveInstalled(int.Parse(e.Args[1])); MessageBox.Show("Manager removido. Ambiente, modelos e mídias foram preservados.", "bwdacc Desktop"); Shutdown(0); return; }
             instance = new Mutex(false, @"Local\bwdacc-commercial-desktop-" + WindowsIdentity.GetCurrent().User?.Value);

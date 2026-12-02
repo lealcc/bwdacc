@@ -118,7 +118,7 @@ off-screen with synthetic hardware data. It does not alter user settings.
 
 First-run setup has three stages: ComfyUI and model choices, mobile pairing on
 the local network, then optional Tailscale. Users can skip Tailscale or resume
-setup later using **Configurar meu estúdio**. Existing installations and paired
+setup later using **Configurar estúdio**. Existing installations and paired
 devices retain their current configuration when upgrading.
 
 Stage one offers a separate managed installation (including the model catalog)

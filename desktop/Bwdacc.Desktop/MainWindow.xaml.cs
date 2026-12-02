@@ -35,15 +35,17 @@ public partial class MainWindow : Window
         DesktopVisuals.Navigation(LorasNav, "LoRAs", "M12,2 L15,9 L22,12 L15,15 L12,22 L9,15 L2,12 L9,9 Z");
         DesktopVisuals.Navigation(DevicesNav, "Dispositivos", "M3,3 L21,3 L21,16 L3,16 Z M8,21 L16,21 M12,16 L12,21");
         DesktopVisuals.Navigation(SettingsNav, "Ambiente", "M3,6 L21,6 M3,12 L21,12 M3,18 L21,18 M8,3 L8,9 M16,9 L16,15 M10,15 L10,21");
-        VersionBadge.Text = typeof(App).Assembly.GetName().Version!.ToString(3) + " · desenvolvimento";
+        VersionBadge.Text = "v" + typeof(App).Assembly.GetName().Version!.ToString(3);
+        ShowPage("overview");
+        var defaultRoot = fixture ? @"C:\Studio\bwdacc" : Paths.DefaultRoot;
         var saved = Path.Combine(Paths.SettingsRoot, "desktop.json");
         try {
-            settings = !fixture && File.Exists(saved) ? Data.Read<DesktopSettings>(saved) : new(Paths.DefaultRoot);
+            settings = !fixture && File.Exists(saved) ? Data.Read<DesktopSettings>(saved) : new(defaultRoot);
             if (settings.Backend is not ("managed" or "external")) throw new IOException("Modo inválido.");
             if (IsExternal) _ = ExternalComfy.Validate(settings.ExternalUrl);
             RootBox.Text = settings.Root; Paths.NoLinks(RootBox.Text);
         }
-        catch { RootBox.Text = Paths.DefaultRoot; StatusDetail.Text = "Configuração anterior indisponível. Escolha novamente a pasta do estúdio."; }
+        catch { RootBox.Text = defaultRoot; StatusDetail.Text = "Configuração anterior indisponível. Escolha novamente a pasta do estúdio."; }
         SourceInitialized += (_, _) => { var dark = 1; DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref dark, sizeof(int)); };
         Loaded += async (_, _) => {
             gpu = fixture ? new("NVIDIA GeForce RTX 3090", 24576, "581.80", 0, "8.6") : (await Hardware.DetectAsync()).FirstOrDefault();
@@ -69,7 +71,7 @@ public partial class MainWindow : Window
         ManagedRootCard.Visibility = IsExternal ? Visibility.Collapsed : Visibility.Visible;
         ManagedLoraToolbar.Visibility = ManagedVersionHelp.Visibility = OpenRootButton.Visibility = IsExternal ? Visibility.Collapsed : Visibility.Visible;
         ModelListTitle.Text = IsExternal ? "Modelos informados pelo ComfyUI" : "Modelos compatíveis com seu perfil de memória";
-        EnvironmentTitle.Text = IsExternal ? "Seu ComfyUI existente" : "Um ambiente independente";
+        EnvironmentTitle.Text = IsExternal ? "Seu ComfyUI existente" : "Instalação gerenciada";
         ExternalOverview.Visibility = IsExternal ? Visibility.Visible : Visibility.Collapsed;
         ProfileBox.IsEnabled = !IsExternal && operation == null;
         FamilyBox.IsEnabled = !IsExternal && operation == null;
@@ -82,7 +84,7 @@ public partial class MainWindow : Window
             VersionDetail.Text = "Instalação existente · " + settings.ExternalUrl + "\n" + InventorySummary() + "\nAbra e encerre o ComfyUI pelo atalho que você já usa.";
             return;
         }
-        GpuDetail.Text = gpu?.Summary ?? "A instalação gerenciada requer GPU NVIDIA com pelo menos 8 GB.";
+        GpuDetail.Text = gpu is null ? "A instalação gerenciada requer GPU NVIDIA com pelo menos 8 GB." : $"{gpu.MemoryMb / 1024d:0.#} GB de VRAM · driver {gpu.Driver}";
         var state = Installer.State;
         EngineStatus.Text = engine.Running ? "●  Motor ativo · acesso local" : state == null ? "●  Ambiente ainda não instalado" : "○  Motor pronto para iniciar";
         EngineButton.Content = engine.Running ? "Parar motor" : "Iniciar motor";
@@ -116,10 +118,12 @@ public partial class MainWindow : Window
             return;
         }
         foreach (var (panel, name) in new[] { (OverviewPage, "overview"), (ModelsPage, "models"), (LorasPage, "loras"), (SettingsPage, "settings"), (DevicesPage, "devices"), (SetupPage, "source") }) panel.Visibility = name == page ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var button in new[] { OverviewNav, ModelsNav, LorasNav, SettingsNav, DevicesNav }) { bool selected = button.Tag.ToString() == page; button.Background = Brush(selected ? "#2B2C30" : "#111214"); button.Foreground = Brush(selected ? "#C6B2F3" : "#A7A8AE"); }
-        PageTitle.Text = page switch { "models" => "Escolha seu motor criativo.", "loras" => "Detalhes que fazem diferença.", "settings" => "Seu ambiente, organizado.", _ => "Seu estúdio, pronto para criar." };
-        PageSubtitle.Text = page switch { "models" => "Baixe apenas o que você pretende usar.", "loras" => "Uma biblioteca própria, organizada por modelo.", "settings" => "Instalação, versões e recuperação em um só lugar.", _ => "Prepare o computador uma vez. Gerencie tudo por aqui." };
-        if (page == "devices") { PageTitle.Text = "Conexões sob seu controle."; PageSubtitle.Text = "Na sua rede ou de onde você estiver."; BuildDevicesPage(); }
+        foreach (var button in new[] { OverviewNav, ModelsNav, LorasNav, SettingsNav, DevicesNav }) { bool selected = button.Tag.ToString() == page; button.Background = Brush(selected ? "#37313F" : "Transparent"); button.Foreground = Brush(selected ? "#E1D1FC" : "#B7B7BF"); }
+        OverviewSetup.Visibility = page == "overview" ? Visibility.Visible : Visibility.Collapsed;
+        PageTitle.Text = page switch { "models" => "Modelos", "loras" => "Biblioteca de LoRAs", "devices" => "Dispositivos", "settings" => "Ambiente", _ => "Visão geral" };
+        PageSubtitle.Text = "";
+        PageScroll.ScrollToTop();
+        if (page == "devices") BuildDevicesPage();
         if (SystemParameters.ClientAreaAnimation && !fixture) Pages.BeginAnimation(OpacityProperty, new DoubleAnimation(.4, 1, TimeSpan.FromMilliseconds(180)));
     }
     private async Task Work(Func<IProgress<InstallProgress>, CancellationToken, Task> work, string success)
@@ -154,8 +158,8 @@ public partial class MainWindow : Window
     }
     private void Cancel(object sender, RoutedEventArgs e) { operation?.Cancel(); StatusDetail.Text = "Cancelando com segurança…"; }
     private void ProfileChanged(object sender, SelectionChangedEventArgs e) { if (ready) RenderModels(); }
-    private Border Card(StackPanel content) => new() { Background = (Brush)FindResource("Card"), BorderBrush = Brush("#303135"), BorderThickness = new(1), CornerRadius = new(28), Padding = new(24), Margin = new(0, 0, 0, 16), Child = content };
-    private TextBlock Label(string value, int size = 12, bool muted = true) => new() { Text = value, FontSize = size, FontFamily = (FontFamily)FindResource(size >= 15 ? "TitleFont" : "BodyFont"), Foreground = Brush(muted ? "#A6A7AD" : "#F3F3F7"), Margin = new(0, 0, 0, 10), TextWrapping = TextWrapping.Wrap };
+    private Border Card(UIElement content) => new() { Style = (Style)FindResource("PanelStyle"), Child = content };
+    private TextBlock Label(string value, int size = 12, bool muted = true) => new() { Text = value, FontSize = size, FontFamily = (FontFamily)FindResource(size >= 15 ? "TitleFont" : "BodyFont"), Foreground = Brush(muted ? "#A6A7AD" : "#F3F3F7"), Margin = new(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap };
     private void RenderModels(StackPanel? target = null)
     {
         if (!ready) return; var cards = target ?? ModelCards; cards.Children.Clear();
@@ -163,7 +167,8 @@ public partial class MainWindow : Window
         var profile = ((ComboBoxItem)ProfileBox.SelectedItem).Tag.ToString()!;
         foreach (var choice in catalog.Choices(profile, RootBox.Text))
         {
-            var stack = new StackPanel(); stack.Children.Add(Label(choice.Name, 17, false));
+            var stack = new StackPanel(); stack.Children.Add(Label(choice.Name, 15, false));
+            var row = new DockPanel();
             var present = choice.Files.Count > 0 && choice.Files.All(f => File.Exists(Paths.Under(RootBox.Text, f.Destination)));
             stack.Children.Add(Label(choice.Available ? $"{choice.Files.Count} arquivos · {Data.Size(choice.Bytes)} · SHA-256 verificado ao baixar" : choice.Reason));
             if (choice.Available)
@@ -172,9 +177,9 @@ public partial class MainWindow : Window
                 button.Click += async (_, _) => {
                     if (!present && MessageBox.Show(this, $"Baixar {choice.Name}?\n\nPacote: {Data.Size(choice.Bytes)}. Arquivos já verificados serão reutilizados. Consulte a licença do modelo antes de uso comercial.", "Baixar modelo", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
                     await Work((p, t) => Installer.DownloadModelsAsync(choice, p, t), choice.Name + " disponível");
-                }; stack.Children.Add(button);
+                }; DockPanel.SetDock(button, Dock.Right); button.VerticalAlignment = VerticalAlignment.Center; button.Margin = new(10, 0, 0, 0); row.Children.Add(button);
             }
-            cards.Children.Add(Card(stack));
+            row.Children.Add(stack); cards.Children.Add(Card(row));
         }
     }
     private void RenderLoras()
@@ -182,7 +187,7 @@ public partial class MainWindow : Window
         if (IsExternal) { LoraCards.Children.Clear(); RenderExternalInventory(LoraCards, true); return; }
         LoraCards.Children.Clear(); var root = Paths.Under(RootBox.Text, "models/loras");
         var files = Directory.Exists(root) ? Directory.EnumerateFiles(root, "*.safetensors", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint }).Take(500).ToList() : [];
-        if (files.Count == 0) { LoraCards.Children.Add(Label("Sua biblioteca começa aqui. Importe um LoRA para personalizar os modelos instalados.", 14)); return; }
+        if (files.Count == 0) { LoraCards.Children.Add(Label("Nenhum LoRA importado.", 14)); return; }
         foreach (var file in files)
         {
             var stack = new StackPanel(); stack.Children.Add(Label(Path.GetFileNameWithoutExtension(file), 15, false)); stack.Children.Add(Label(Path.GetRelativePath(root, file) + " · " + Data.Size(new FileInfo(file).Length)));
@@ -190,7 +195,8 @@ public partial class MainWindow : Window
             remove.Click += (_, _) => {
                 try { Paths.AssertRoot(RootBox.Text); Paths.NoLinks(file); var trash = Paths.Under(RootBox.Text, "trash/loras/" + Guid.NewGuid().ToString("N") + "/" + Path.GetRelativePath(root, file)); Directory.CreateDirectory(Path.GetDirectoryName(trash)!); File.Move(file, trash); StatusTitle.Text = "LoRA movido para a lixeira"; StatusDetail.Text = "O arquivo pode ser recuperado na pasta trash do estúdio."; Refresh(); }
                 catch (Exception ex) { MessageBox.Show(this, ex.Message, "Não foi possível mover"); }
-            }; stack.Children.Add(remove); LoraCards.Children.Add(Card(stack));
+            }; var row = new DockPanel(); DockPanel.SetDock(remove, Dock.Right); remove.VerticalAlignment = VerticalAlignment.Center; remove.Margin = new(10, 0, 0, 0);
+            row.Children.Add(remove); row.Children.Add(stack); LoraCards.Children.Add(Card(row));
         }
     }
     private async void ImportLora(object sender, RoutedEventArgs e)
